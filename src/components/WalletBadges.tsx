@@ -39,12 +39,18 @@ export function WalletBadges({
   const soon = () => toast.info(t("mine.wallet.soon"));
 
   const open = (url?: string) => {
-    if (!url) return soon();
+    if (!url) {
+      soon();
+      return;
+    }
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const openWero = () => {
-    if (!weroUrl) return soon();
+    if (!weroUrl) {
+      soon();
+      return;
+    }
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (isMobile && weroUrl.startsWith("http")) {
       const timer = window.setTimeout(() => window.open(weroUrl, "_blank"), 900);

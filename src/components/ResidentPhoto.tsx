@@ -51,7 +51,7 @@ export function ResidentPhoto({
       <ResidentPlaceholder
         name={animal.name}
         species={speciesLabel ?? animal.species}
-        className={className}
+        {...(className !== undefined ? { className } : {})}
       />
     );
   }

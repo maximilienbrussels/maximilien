@@ -68,7 +68,7 @@ export function MediaLibraryModal({ open, onOpenChange, onSelect, defaultPrefix 
           size: prepared.size,
           width: prepared.width,
           height: prepared.height,
-          prefix: prefix || undefined,
+          ...(prefix ? { prefix } : {}),
         }).catch(() => ({ matches: [], exactDuplicate: null }));
 
         if (check.exactDuplicate) {

@@ -237,7 +237,11 @@ export function ChatRouteMap({ start, lang }: { start: string; lang: Lang }) {
             <MapPin className="size-3.5" /> {t["open"]}
           </a>
 
-          <Lightbox open={zoom && !!data} onClose={() => setZoom(false)} title={t["enlarge"]}>
+          <Lightbox
+            open={zoom && !!data}
+            onClose={() => setZoom(false)}
+            {...(t["enlarge"] !== undefined ? { title: t["enlarge"] } : {})}
+          >
             {data ? (
               <Suspense fallback={<div className="h-[70dvh] animate-pulse rounded-xl bg-white/10" />}>
                 <div className="h-[75dvh] overflow-hidden rounded-xl [&_.leaflet-container]:!h-full">

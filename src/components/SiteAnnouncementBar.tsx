@@ -27,7 +27,7 @@ export function SiteAnnouncementBar({ lang }: { lang: Lang }) {
   if (dismissed === id) return null;
 
   return (
-    <div className={`w-full px-4 py-2 text-sm ${TONE_CLASS[announcement.tone] ?? TONE_CLASS.info}`}>
+    <div className={`w-full px-4 py-2 text-sm ${TONE_CLASS[announcement.tone] ?? TONE_CLASS["info"]}`}>
       <div className="mx-auto flex max-w-5xl items-center justify-center gap-3 text-center">
         <span>{announcement.message}</span>
         {announcement.linkUrl ? (

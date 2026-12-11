@@ -476,7 +476,7 @@ function BirthdayDialog({ pkg, onClose }: { pkg: BirthdayPackage | null; onClose
                       />
                       <p className="mt-2 text-xs text-muted-foreground">
                         {date && c.weekdays[pkg.weekday] !== undefined
-                          ? c.weekdayHint(c.weekdays[pkg.weekday])
+                          ? c.weekdayHint(c.weekdays[pkg.weekday]!)
                           : c.chooseDate}
                       </p>
                       {date && (

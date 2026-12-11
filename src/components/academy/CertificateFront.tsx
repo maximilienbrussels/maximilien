@@ -37,7 +37,8 @@ export function CertificateFront({
   const [got, total] = String(score ?? "")
     .split("/")
     .map((x) => parseInt(x, 10));
-  const honours = Number.isFinite(got) && Number.isFinite(total) && total > 0 && got === total;
+  const honours =
+    Number.isFinite(got) && Number.isFinite(total) && (total ?? 0) > 0 && got === total;
 
   return (
     <article

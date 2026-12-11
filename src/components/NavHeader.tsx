@@ -119,7 +119,11 @@ export function NavHeader() {
   const hubs = getHubMenu(lang).map((h) => ({
     ...h,
     label: tx(h.label),
-    items: h.items.map((it) => ({ ...it, label: tx(it.label), hint: it.hint ? tx(it.hint) : it.hint })),
+    items: h.items.map((it) => ({
+      ...it,
+      label: tx(it.label),
+      ...(it.hint ? { hint: tx(it.hint) } : {}),
+    })),
   }));
   const byKey = (k: string) => hubs.find((h) => h.key === k)?.items ?? [];
   const groupLabel = (nl: string, fr: string, en: string) =>

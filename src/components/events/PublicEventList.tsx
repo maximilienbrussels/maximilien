@@ -53,9 +53,9 @@ export function PublicEventList() {
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search).get("inschrijving");
-    if (p === "betaald") setBanner(c.paidOk);
-    if (p === "geannuleerd") setBanner(c.paidCancel);
-  }, [c.paidOk, c.paidCancel]);
+    if (p === "betaald") setBanner(c["paidOk"] ?? null);
+    if (p === "geannuleerd") setBanner(c["paidCancel"] ?? null);
+  }, [c["paidOk"], c["paidCancel"]]);
 
   if (events.length === 0 && !banner) return null;
   const fmt = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(localeFor(lang), { weekday: "long", day: "numeric", month: "long" });
@@ -63,7 +63,7 @@ export function PublicEventList() {
   return (
     <section className="mt-12" aria-labelledby="ev-title">
       <h2 id="ev-title" className="flex items-center gap-2 font-serif text-2xl text-[color:var(--ink-forest)]">
-        <Ticket className="h-5 w-5" aria-hidden /> {c.title}
+        <Ticket className="h-5 w-5" aria-hidden /> {c["title"]}
       </h2>
       {banner && <p role="status" className="mt-4 rounded-2xl bg-[color:var(--color-sage)]/15 p-4 text-sm">{banner}</p>}
       <ul className="mt-5 grid gap-4 md:grid-cols-2">
@@ -85,29 +85,29 @@ export function PublicEventList() {
                   <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1 first-letter:uppercase"><Clock className="h-3.5 w-3.5" />{fmt(e.date)} · {e.startTime}–{e.endTime}</span>
                     <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{LOC[e.locationId]?.[k] ?? e.locationId}</span>
-                    {e.audience && <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{c.audience} {tx(e.audience)}</span>}
+                    {e.audience && <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{c["audience"]} {tx(e.audience)}</span>}
                   </p>
                   {desc && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground/90">{desc}</p>}
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <span className="font-serif text-lg text-[color:var(--ink-forest)]">
-                      {e.priceCents ? <>{eur(e.priceCents)} <span className="text-xs text-muted-foreground">{c.per}</span></> : c.free}
+                      {e.priceCents ? <>{eur(e.priceCents)} <span className="text-xs text-muted-foreground">{c["per"]}</span></> : c["free"]}
                     </span>
                     {e.registrationOpen && e.seatsLeft != null && (
                       <span className={`text-xs font-medium ${full ? "text-muted-foreground" : e.seatsLeft <= 5 ? "text-[color:var(--color-terracotta)]" : "text-[color:var(--color-sage)]"}`}>
-                        {full ? c.full : e.seatsLeft <= 5 ? c.few.replace("{n}", String(e.seatsLeft)) : `${e.seatsLeft} ${c.left}`}
+                        {full ? c["full"] : e.seatsLeft <= 5 ? (c["few"] ?? "").replace("{n}", String(e.seatsLeft)) : `${e.seatsLeft} ${c["left"]}`}
                       </span>
                     )}
                   </div>
                   <div className="mt-auto flex flex-wrap gap-2 pt-4">
                     {e.registrationOpen ? (
                       <button type="button" onClick={() => setActive(e)} className="inline-flex min-h-[44px] items-center rounded-full bg-[color:var(--surface-forest)] px-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[color:var(--color-cream)] hover:bg-[color:var(--color-terracotta)]">
-                        {full ? c.waitlist : c.register}
+                        {full ? c["waitlist"] : c["register"]}
                       </button>
                     ) : (
-                      <span className="inline-flex min-h-[44px] items-center text-sm text-muted-foreground">{c.noReg}</span>
+                      <span className="inline-flex min-h-[44px] items-center text-sm text-muted-foreground">{c["noReg"]}</span>
                     )}
                     <a href={icsHref(e, title, desc)} download={`${e.date}-maximilien.ics`} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border px-4 text-xs font-medium hover:bg-muted">
-                      <CalendarPlus className="h-4 w-4" /> {c.ics}
+                      <CalendarPlus className="h-4 w-4" /> {c["ics"]}
                     </a>
                   </div>
                 </div>
@@ -154,7 +154,7 @@ function RegisterDialog({ event, lang, onClose }: { event: PublicEvent | null; l
         if (j.status === "payment_mail") setDone("mail");
         else if (j.status === "waitlist") setDone("waitlist");
         else if (j.status === "received") setDone("confirmed");
-        else setErr(c[`err_${j.error}`] ?? c.err_generic);
+        else setErr(c[`err_${j.error}`] ?? c["err_generic"] ?? null);
       } else {
         const res = await register({ data: payload });
         if (res.ok) setDone(res.status === "waitlist" ? "waitlist" : "confirmed");

@@ -58,8 +58,7 @@ export function PickupSlotPicker({
     const day = days.find((d) => d.key === nextDay);
     onChange(day && nextTime ? `${day.label} — ${nextTime}` : "");
     if (day && nextTime) {
-      const [hh, mm] = nextTime
-        .split(" - ")[0]
+      const [hh = 0, mm = 0] = (nextTime.split(" - ")[0] ?? "00:00")
         .split(":")
         .map((n) => parseInt(n, 10));
       const dt = new Date(day.date);
