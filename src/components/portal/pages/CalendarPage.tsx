@@ -150,7 +150,7 @@ export function CalendarPage() {
               onAdd={addBooking}
               occupied={occupied}
               prefill={quickSlot}
-              open={quickSlot !== null ? true : undefined}
+              {...(quickSlot !== null ? { open: true } : {})}
               onOpenChange={(o) => {
                 if (!o) setQuickSlot(null);
               }}
@@ -273,7 +273,11 @@ export function CalendarPage() {
             onDateClick={(date, times) => {
               setSelectedDay(date);
               if (canManage)
-                setQuickSlot({ date, start_time: times?.start, end_time: times?.end });
+                setQuickSlot({
+                  date,
+                  ...(times?.start !== undefined ? { start_time: times.start } : {}),
+                  ...(times?.end !== undefined ? { end_time: times.end } : {}),
+                });
             }}
             onEventClick={(id) => {
               const found = bookings.find((b) => b.id === id);

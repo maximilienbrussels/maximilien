@@ -64,7 +64,7 @@ function StatusChip({ status }: { status: string }) {
     <span
       className={cn(
         "rounded-md border px-2 py-0.5 text-[11px] font-semibold",
-        STATUS_STYLES[status] ?? STATUS_STYLES.concept,
+        STATUS_STYLES[status] ?? STATUS_STYLES["concept"],
       )}
     >
       {key ? t(key) : status}
@@ -521,15 +521,15 @@ function QuestionsDialog({
               </p>
               <ul className="mt-1 space-y-2">
                 {academy.vragen
-                  .filter((v: Row) => v.module === module)
+                  .filter((v: Row) => v["module"] === module)
                   .map((v: Row) => (
-                    <li key={v.id} className="rounded-md border border-border bg-card p-3">
+                    <li key={v["id"]} className="rounded-md border border-border bg-card p-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-sm font-medium">{v.vraag_tekst}</p>
+                          <p className="text-sm font-medium">{v["vraag_tekst"]}</p>
                           <p className="mt-0.5 text-xs text-muted-foreground">
-                            FR {v.vraag_tekst_fr ? "✓" : "✗"} · EN {v.vraag_tekst_en ? "✓" : "✗"} ·{" "}
-                            {v.opties.length} opties
+                            FR {v["vraag_tekst_fr"] ? "✓" : "✗"} · EN {v["vraag_tekst_en"] ? "✓" : "✗"} ·{" "}
+                            {v["opties"].length} opties
                           </p>
                         </div>
                         {mayManage && (
@@ -542,7 +542,7 @@ function QuestionsDialog({
                               variant="outline"
                               onClick={async () => {
                                 try {
-                                  await remove({ data: { id: v.id } });
+                                  await remove({ data: { id: v["id"] } });
                                   toast.success("Vraag verwijderd");
                                   onSaved();
                                   onClose();

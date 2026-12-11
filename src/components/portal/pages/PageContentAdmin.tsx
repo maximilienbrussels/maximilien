@@ -196,7 +196,11 @@ export function PageContentAdmin() {
     const next = [...blocks];
     const target = index + dir;
     if (target < 0 || target >= next.length) return;
-    [next[index], next[target]] = [next[target], next[index]];
+    const current = next[index];
+    const targetItem = next[target];
+    if (!current || !targetItem) return;
+    next[index] = targetItem;
+    next[target] = current;
     reorderMutation.mutate(next.map((b) => b.id).filter((id) => !id.startsWith("default-")));
     if (next.some((b) => b.id.startsWith("default-"))) {
       toast.info("Deze pagina wordt eerst bewaard met haar standaardblokken bij de eerste wijziging.");
@@ -259,14 +263,14 @@ export function PageContentAdmin() {
                     <TabsContent key={l} value={l} className="space-y-2 pt-2">
                       <Input
                         placeholder={`Titel (${l.toUpperCase()})`}
-                        value={heroForm[`title${l[0].toUpperCase()}${l.slice(1)}`]}
-                        onChange={(e) => setHero(`title${l[0].toUpperCase()}${l.slice(1)}`, e.target.value)}
+                        value={heroForm[`title${l.charAt(0).toUpperCase()}${l.slice(1)}`] ?? ""}
+                        onChange={(e) => setHero(`title${l.charAt(0).toUpperCase()}${l.slice(1)}`, e.target.value)}
                       />
                       <Textarea
                         rows={3}
                         placeholder={`Tekst (${l.toUpperCase()})`}
-                        value={heroForm[`text${l[0].toUpperCase()}${l.slice(1)}`]}
-                        onChange={(e) => setHero(`text${l[0].toUpperCase()}${l.slice(1)}`, e.target.value)}
+                        value={heroForm[`text${l.charAt(0).toUpperCase()}${l.slice(1)}`] ?? ""}
+                        onChange={(e) => setHero(`text${l.charAt(0).toUpperCase()}${l.slice(1)}`, e.target.value)}
                       />
                     </TabsContent>
                   ))}
@@ -277,8 +281,8 @@ export function PageContentAdmin() {
                   onClick={() =>
                     heroMutation.mutate({
                       heroImageUrl: effectiveHeroImage,
-                      titleNl: heroForm.titleNl, titleFr: heroForm.titleFr, titleEn: heroForm.titleEn,
-                      textNl: heroForm.textNl, textFr: heroForm.textFr, textEn: heroForm.textEn,
+                      titleNl: heroForm["titleNl"] ?? "", titleFr: heroForm["titleFr"] ?? "", titleEn: heroForm["titleEn"] ?? "",
+                      textNl: heroForm["textNl"] ?? "", textFr: heroForm["textFr"] ?? "", textEn: heroForm["textEn"] ?? "",
                     })
                   }
                 >
@@ -475,14 +479,14 @@ function BlockEditor({
               <TabsTrigger value="en" className="flex-1">EN</TabsTrigger>
             </TabsList>
             {(["nl", "fr", "en"] as const).map((l) => {
-              const cap = `${l[0].toUpperCase()}${l.slice(1)}` as "Nl" | "Fr" | "En";
+              const cap = `${l.charAt(0).toUpperCase()}${l.slice(1)}` as "Nl" | "Fr" | "En";
               return (
                 <TabsContent key={l} value={l} className="space-y-3 pt-3">
                   <div>
                     <Label>Titel</Label>
                     <Input
                       maxLength={200}
-                      value={local[`title${cap}`]}
+                      value={local[`title${cap}`] ?? ""}
                       onChange={(e) => set(`title${cap}`, e.target.value)}
                     />
                   </div>
@@ -491,7 +495,7 @@ function BlockEditor({
                     <Textarea
                       rows={4}
                       maxLength={2000}
-                      value={local[`text${cap}`]}
+                      value={local[`text${cap}`] ?? ""}
                       onChange={(e) => set(`text${cap}`, e.target.value)}
                     />
                   </div>
@@ -499,7 +503,7 @@ function BlockEditor({
                     <Label>Prijslabel (bv. "per groep")</Label>
                     <Input
                       maxLength={80}
-                      value={local[`priceLabel${cap}`]}
+                      value={local[`priceLabel${cap}`] ?? ""}
                       onChange={(e) => set(`priceLabel${cap}`, e.target.value)}
                     />
                   </div>

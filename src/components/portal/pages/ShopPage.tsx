@@ -325,7 +325,10 @@ export function ShopPage() {
             uploadCategory="general"
             title="Kies de webshop-hero"
             onSelect={(asset: MediaAsset) =>
-              saveHero.mutate({ media_id: asset.id, alt: asset.title || undefined })
+              saveHero.mutate({
+                media_id: asset.id,
+                ...(asset.title ? { alt: asset.title } : {}),
+              })
             }
           />
         </section>

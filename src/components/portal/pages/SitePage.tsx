@@ -394,30 +394,30 @@ export function SitePage() {
         <div className="grid gap-3 md:grid-cols-3">
           <div className="space-y-1">
             <Label>Nederlands</Label>
-            <Input value={form.messageNl} onChange={(e) => set("messageNl", e.target.value)} />
+            <Input value={form["messageNl"] ?? ""} onChange={(e) => set("messageNl", e.target.value)} />
           </div>
           <div className="space-y-1">
             <Label>Frans</Label>
-            <Input value={form.messageFr} onChange={(e) => set("messageFr", e.target.value)} />
+            <Input value={form["messageFr"] ?? ""} onChange={(e) => set("messageFr", e.target.value)} />
           </div>
           <div className="space-y-1">
             <Label>Engels</Label>
-            <Input value={form.messageEn} onChange={(e) => set("messageEn", e.target.value)} />
+            <Input value={form["messageEn"] ?? ""} onChange={(e) => set("messageEn", e.target.value)} />
           </div>
           <div className="space-y-1">
             <Label>Link (optioneel)</Label>
-            <Input value={form.linkUrl} onChange={(e) => set("linkUrl", e.target.value)} />
+            <Input value={form["linkUrl"] ?? ""} onChange={(e) => set("linkUrl", e.target.value)} />
           </div>
           <div className="space-y-1">
             <Label>Linktekst</Label>
             <Input
-              value={form.linkLabelNl}
+              value={form["linkLabelNl"] ?? ""}
               onChange={(e) => set("linkLabelNl", e.target.value)}
             />
           </div>
           <div className="space-y-1">
             <Label>Stijl</Label>
-            <Select value={form.tone} onValueChange={(v) => set("tone", v)}>
+            <Select value={form["tone"] ?? "info"} onValueChange={(v) => set("tone", v)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -435,9 +435,9 @@ export function SitePage() {
               announcementMutation.mutate({
                 id: announcement?.id ?? null,
                 active: true,
-                tone: form.tone as "info" | "warning" | "success",
-                messageNl: form.messageNl,
-                messageFr: form.messageFr,
+                tone: form["tone"] as "info" | "warning" | "success",
+                messageNl: form["messageNl"] ?? "",
+                messageFr: form["messageFr"] ?? "",
                 messageEn: form.messageEn,
                 linkUrl: form.linkUrl || null,
                 linkLabelNl: form.linkLabelNl,

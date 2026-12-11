@@ -318,7 +318,7 @@ export function EmailPage() {
                 key={`${r.template}-${r.lang}-${i}`}
                 className={cn(
                   "flex flex-wrap items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs",
-                  r.sent ? STATUS_STYLE.sent : STATUS_STYLE.failed,
+                  r.sent ? STATUS_STYLE["sent"] : STATUS_STYLE["failed"],
                 )}
               >
                 <span className="font-semibold">
@@ -342,7 +342,7 @@ export function EmailPage() {
             <span
               className={cn(
                 "rounded-md border px-2 py-0.5 text-[11px] font-semibold",
-                config.complete ? STATUS_STYLE.sent : STATUS_STYLE.failed,
+                config.complete ? STATUS_STYLE["sent"] : STATUS_STYLE["failed"],
               )}
             >
               {config.complete ? "Klaar om te versturen" : "Onvolledig ingesteld"}
@@ -542,7 +542,7 @@ export function EmailPage() {
                 key={key}
                 className={cn(
                   "rounded-md border px-2 py-0.5 text-[11px] font-semibold",
-                  present ? STATUS_STYLE.sent : STATUS_STYLE.skipped,
+                  present ? STATUS_STYLE["sent"] : STATUS_STYLE["skipped"],
                 )}
               >
                 {key}: {present ? "ingesteld" : "leeg"}
