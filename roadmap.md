@@ -2,6 +2,11 @@
 
 - [ ] Complete the full 1:1 source audit across public, admin, field, auth, database and integrations.
 - [ ] Resolve confirmed security and code-quality gaps in priority order, verifying each step.
+- [ ] Verify and remediate all 13 handoff security findings with focused regression tests.
+- [ ] Complete Wallet/Hoefjes: official badges, seasonal passes, post-scan sync, rotating QR, admin corrections and ticket/loyalty separation.
+- [ ] Complete French worksheets, the public HTML sitemap and ROUT structured-data checks.
+- [ ] Move speech transcription/synthesis to the chosen direct provider and verify it with credentials.
+- [ ] Confirm whether the target architecture keeps Cloud auth/database or restores the documented Neon/custom-auth design. (Cloud remains unchanged pending answer.)
 - [x] Clone and inspect the GitHub source without executing it.
 - [x] Record detected capabilities in the migration ledger.
 - [x] Enable Lovable Cloud and preserve generated integration files.
