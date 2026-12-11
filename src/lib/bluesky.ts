@@ -117,7 +117,11 @@ function cleanEmbed(embed: RawEmbed | undefined): { images: BskyImage[]; video: 
     }))
     .filter((i) => Boolean(i.url));
   const video = media?.playlist
-    ? { playlist: media.playlist, thumbnail: media.thumbnail, alt: media.alt }
+    ? {
+        playlist: media.playlist,
+        ...(media.thumbnail !== undefined ? { thumbnail: media.thumbnail } : {}),
+        ...(media.alt !== undefined ? { alt: media.alt } : {}),
+      }
     : null;
   return { images, video };
 }
@@ -155,7 +159,7 @@ function cleanPost(raw: RawPost): BskyPost | null {
     author: {
       displayName: raw.author?.displayName ?? "Maximilien Brussels",
       handle,
-      avatar: raw.author?.avatar,
+      ...(raw.author?.avatar !== undefined ? { avatar: raw.author.avatar } : {}),
     },
   };
 }
@@ -290,10 +294,10 @@ export async function fetchBlueskyProfile(): Promise<BskyProfile> {
   return {
     displayName: json.displayName ?? "Maximilien Brussels",
     handle: json.handle ?? BSKY_HANDLE,
-    avatar: json.avatar,
-    description: json.description,
-    followersCount: json.followersCount,
-    postsCount: json.postsCount,
+    ...(json.avatar !== undefined ? { avatar: json.avatar } : {}),
+    ...(json.description !== undefined ? { description: json.description } : {}),
+    ...(json.followersCount !== undefined ? { followersCount: json.followersCount } : {}),
+    ...(json.postsCount !== undefined ? { postsCount: json.postsCount } : {}),
   };
 }
 

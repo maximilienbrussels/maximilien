@@ -14,10 +14,10 @@ function isCartItem(v: unknown): v is CartItem {
   if (!v || typeof v !== "object") return false;
   const o = v as Record<string, unknown>;
   return (
-    typeof o.productId === "number" &&
-    typeof o.quantity === "number" &&
-    o.quantity > 0 &&
-    (o.packagingId === undefined || typeof o.packagingId === "string")
+    typeof o["productId"] === "number" &&
+    typeof o["quantity"] === "number" &&
+    o["quantity"] > 0 &&
+    (o["packagingId"] === undefined || typeof o["packagingId"] === "string")
   );
 }
 
@@ -51,7 +51,7 @@ export function addToCart(productId: number, quantity = 1, packagingId?: string)
     existing.quantity += quantity;
     if (packagingId) existing.packagingId = packagingId;
   } else {
-    cart.push({ productId, quantity, packagingId });
+    cart.push({ productId, quantity, ...(packagingId !== undefined ? { packagingId } : {}) });
   }
   writeCart(cart);
 }

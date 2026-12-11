@@ -102,7 +102,10 @@ export function buildBrevoPayload(opts: {
     .map((email) => ({ email }));
 
   return {
-    sender: brevoSender({ name: opts.senderName, email: opts.senderEmail }),
+    sender: brevoSender({
+      ...(opts.senderName !== undefined ? { name: opts.senderName } : {}),
+      ...(opts.senderEmail !== undefined ? { email: opts.senderEmail } : {}),
+    }),
     replyTo: brevoReplyTo(opts.replyTo),
     to: recipients,
     subject: opts.subject,

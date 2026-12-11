@@ -32,9 +32,9 @@ export const sendDonationConfirmation = createServerFn({ method: "POST" })
     const referentie = ARC_EN_CIEL.communication;
 
     const { subject, html } = donationEmail({
-      naam: data.naam,
+      ...(data.naam !== undefined ? { naam: data.naam } : {}),
       bedrag_cent: data.bedrag_cent,
-      doel: data.doel,
+      ...(data.doel !== undefined ? { doel: data.doel } : {}),
       referentie,
       iban: org.iban,
       bic: org.bic,
@@ -74,14 +74,24 @@ export const sendContactMessage = createServerFn({ method: "POST" })
     //    of verstuurd.
     if (data.website_hp?.trim()) {
       console.warn("[contact] honeypot gevuld — inzending stil genegeerd");
-      return { sent: true, reason: undefined as string | undefined };
+      return { sent: true };
     }
 
     // 1. Rate limit: max. 5 inzendingen per 10 minuten per IP én per adres.
     await (await import("./email-guard.server")).guardRate("contact", data.email);
 
     const { processContactEmail } = await import("./contact-email.server");
-    const result = await processContactEmail(data);
+    const result = await processContactEmail({
+      onderwerp: data.onderwerp,
+      naam: data.naam,
+      email: data.email,
+      bericht: data.bericht,
+      ...(data.inbox !== undefined ? { inbox: data.inbox } : {}),
+      ...(data.telefoon !== undefined ? { telefoon: data.telefoon } : {}),
+      ...(data.organisatie !== undefined ? { organisatie: data.organisatie } : {}),
+      ...(data.pagina !== undefined ? { pagina: data.pagina } : {}),
+      ...(data.lang !== undefined ? { lang: data.lang } : {}),
+    });
     return { sent: result.sent, reason: result.reason };
   });
 

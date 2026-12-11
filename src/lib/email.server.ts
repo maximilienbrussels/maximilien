@@ -270,7 +270,7 @@ export async function sendMail(opts: {
           mailer.send({
             from: fromHeader(cfg),
             to: recipients,
-            reply: opts.replyTo,
+            ...(opts.replyTo !== undefined ? { reply: opts.replyTo } : {}),
             subject: opts.subject,
             html: opts.html,
             ...(opts.text ? { text: opts.text } : {}),

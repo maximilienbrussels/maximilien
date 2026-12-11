@@ -10,7 +10,7 @@ export function certCode(slug: string | undefined | null, isoDate: string, volgn
 export function parseCertCode(code: string) {
   const m = /^([A-Za-z]{2,4})-(\d{4})-(\d{1,6})$/.exec(code.trim());
   if (!m) return null;
-  return { prefix: m[1].toUpperCase(), year: Number(m[2]), volgnummer: Number(m[3]) };
+  return { prefix: m[1]!.toUpperCase(), year: Number(m[2]), volgnummer: Number(m[3]) };
 }
 
 /** "jodfb" -> "Jodfb", "jan de smet" -> "Jan De Smet" */
@@ -28,7 +28,9 @@ export function maskName(name: string | null | undefined): string | null {
   const raw = (name ?? "").trim();
   if (!raw) return null;
   const parts = raw.split(/\s+/);
-  const first = parts[0].charAt(0).toLocaleUpperCase() + parts[0].slice(1);
+  const firstPart = parts[0]!;
+  const first = firstPart.charAt(0).toLocaleUpperCase() + firstPart.slice(1);
   if (parts.length === 1) return first;
-  return `${first} ${parts[parts.length - 1].charAt(0).toLocaleUpperCase()}.`;
+  const lastPart = parts[parts.length - 1]!;
+  return `${first} ${lastPart.charAt(0).toLocaleUpperCase()}.`;
 }

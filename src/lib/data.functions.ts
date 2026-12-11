@@ -255,7 +255,7 @@ function brusselsNow(now: Date): { dow: number; minutes: number } {
 
 const toMinutes = (time: string): number | null => {
   const [h, m] = time.split(":").map(Number);
-  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  if (h === undefined || m === undefined || !Number.isFinite(h) || !Number.isFinite(m)) return null;
   return h * 60 + m;
 };
 
@@ -322,6 +322,7 @@ export function computeOpenStatus(hours: HoursDTO[], now = new Date()): OpenStat
 
   const first = todayBlocks[0];
   const last = todayBlocks[todayBlocks.length - 1];
+  if (!first || !last) return closed(null);
   const todayLabel = `${hhmm(first.raw.open_time)} – ${hhmm(last.raw.close_time)}`;
 
   const current = todayBlocks.find((b) => nowM >= (b.open as number) && nowM < (b.close as number));

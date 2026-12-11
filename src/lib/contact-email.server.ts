@@ -28,10 +28,10 @@ export async function processContactEmail(data: ContactEmailInput): Promise<{
     onderwerp: data.onderwerp,
     naam: data.naam,
     email: data.email,
-    telefoon: data.telefoon,
-    organisatie: data.organisatie,
+    ...(data.telefoon !== undefined ? { telefoon: data.telefoon } : {}),
+    ...(data.organisatie !== undefined ? { organisatie: data.organisatie } : {}),
     bericht: data.bericht,
-    pagina: data.pagina,
+    ...(data.pagina !== undefined ? { pagina: data.pagina } : {}),
   };
 
   const submissionId = await logSubmission({

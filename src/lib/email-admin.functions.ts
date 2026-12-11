@@ -60,11 +60,11 @@ export const fetchEmailAdmin = createServerFn({ method: "GET" })
       preview: await isPreviewEnvironment(),
       events: (data ?? []) as EmailEvent[],
       envPresent: {
-        SMTP_HOST: Boolean(process.env.SMTP_HOST),
-        SMTP_PORT: Boolean(process.env.SMTP_PORT),
-        SMTP_USER: Boolean(process.env.SMTP_USER),
-        SMTP_PASS: Boolean(process.env.SMTP_PASS),
-        SMTP_FROM: Boolean(process.env.SMTP_FROM),
+        SMTP_HOST: Boolean(process.env["SMTP_HOST"]),
+        SMTP_PORT: Boolean(process.env["SMTP_PORT"]),
+        SMTP_USER: Boolean(process.env["SMTP_USER"]),
+        SMTP_PASS: Boolean(process.env["SMTP_PASS"]),
+        SMTP_FROM: Boolean(process.env["SMTP_FROM"]),
       },
     };
   });
@@ -391,7 +391,13 @@ export const fetchSubmissions = createServerFn({ method: "GET" })
     const { listSubmissions } = await import("./email-settings.server");
     const { hasDatabase } = await import("./neon.server");
     return {
-      submissions: await listSubmissions({ limit: 200, ...data }),
+      submissions: await listSubmissions({
+        limit: data.limit ?? 200,
+        ...(data.form !== undefined ? { form: data.form } : {}),
+        ...(data.status !== undefined ? { status: data.status } : {}),
+        ...(data.query !== undefined ? { query: data.query } : {}),
+        ...(data.since !== undefined ? { since: data.since } : {}),
+      }),
       databaseReady: hasDatabase(),
     };
   });

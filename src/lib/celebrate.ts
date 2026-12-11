@@ -58,7 +58,7 @@ export function confetti(opties: { x?: number; y?: number; aantal?: number } = {
       vy: Math.sin(hoek) * snelheid - 4,
       rot: Math.random() * Math.PI,
       vrot: (Math.random() - 0.5) * 0.3,
-      kleur: KLEUREN[Math.floor(Math.random() * KLEUREN.length)],
+      kleur: KLEUREN[Math.floor(Math.random() * KLEUREN.length)] ?? KLEUREN[0]!,
       grootte: 5 + Math.random() * 6,
       leven: 1,
     };

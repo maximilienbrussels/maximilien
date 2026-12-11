@@ -254,13 +254,14 @@ async function updateEmailTemplateMedia(args: {
     on conflict (template_id) do update set
       header_image_url = excluded.header_image_url, banner_url = excluded.banner_url, updated_at = now()
   `;
+  const imageUrl = next.header_image_url ?? next.banner_url;
   return {
     targetTable: "email_template_media",
     targetId: args.templateId,
     previousValue: previous,
     newValue: next,
     preview: {
-      imageUrl: next.header_image_url ?? next.banner_url ?? undefined,
+      ...(imageUrl !== undefined ? { imageUrl } : {}),
       location: `Header van sjabloon "${args.templateId}" (NL/FR/EN)`,
       testMailTemplateId: args.templateId,
     },

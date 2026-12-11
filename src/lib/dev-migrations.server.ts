@@ -234,10 +234,9 @@ export async function runMigrations(): Promise<RunMigrationsReport> {
       email: SUPERADMIN,
       inPortalAdmins: adminRows.length > 0,
       roles: roleRows.map((r) => r.role),
-      note:
-        roleRows.length === 0
-          ? "Rol super_admin wordt toegekend zodra het profiel bestaat (trigger bij eerste aanmelding)."
-          : undefined,
+      ...(roleRows.length === 0
+        ? { note: "Rol super_admin wordt toegekend zodra het profiel bestaat (trigger bij eerste aanmelding)." }
+        : {}),
     };
   } catch (err) {
     return {
