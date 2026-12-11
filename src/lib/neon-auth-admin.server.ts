@@ -23,7 +23,7 @@ export async function createUser(input: {
     const { user, created } = await auth.createUser({
       email: input.email,
       password: input.password,
-      name: input.name,
+      ...(input.name !== undefined ? { name: input.name } : {}),
     });
     return {
       ...(created ? ok({ user }) : nok("Dit e-mailadres is al geregistreerd.", 409)),

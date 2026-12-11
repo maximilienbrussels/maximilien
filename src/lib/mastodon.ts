@@ -81,9 +81,9 @@ export async function fetchMastodonAccount(): Promise<MastodonAccount> {
     id: json.id ?? "",
     displayName: json.display_name || "Maximilien Brussels",
     acct: json.acct ?? MASTODON_HANDLE,
-    avatar: json.avatar,
+    ...(json.avatar !== undefined ? { avatar: json.avatar } : {}),
     url: json.url ?? MASTODON_PROFILE_URL,
-    followersCount: json.followers_count,
+    ...(json.followers_count !== undefined ? { followersCount: json.followers_count } : {}),
   };
 }
 

@@ -261,7 +261,7 @@ async function updateEmailTemplateMedia(args: {
     previousValue: previous,
     newValue: next,
     preview: {
-      ...(imageUrl !== undefined ? { imageUrl } : {}),
+      ...(imageUrl ? { imageUrl } : {}),
       location: `Header van sjabloon "${args.templateId}" (NL/FR/EN)`,
       testMailTemplateId: args.templateId,
     },

@@ -56,12 +56,12 @@ export async function totpAt(secret: string, counter: number): Promise<string> {
   view.setUint32(0, Math.floor(counter / 2 ** 32));
   view.setUint32(4, counter >>> 0);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
-  const offset = sig[sig.length - 1] & 15;
+  const offset = sig[sig.length - 1]! & 15;
   const bin =
-    ((sig[offset] & 127) << 24) |
-    (sig[offset + 1] << 16) |
-    (sig[offset + 2] << 8) |
-    sig[offset + 3];
+    ((sig[offset]! & 127) << 24) |
+    (sig[offset + 1]! << 16) |
+    (sig[offset + 2]! << 8) |
+    sig[offset + 3]!;
   return String(bin % 1_000_000).padStart(6, "0");
 }
 
@@ -84,7 +84,7 @@ export function otpauthUri(secret: string, email: string): string {
 export function randomSixDigits(): string {
   const buf = new Uint32Array(1);
   crypto.getRandomValues(buf);
-  return String(buf[0] % 1_000_000).padStart(6, "0");
+  return String(buf[0]! % 1_000_000).padStart(6, "0");
 }
 
 /** Belgisch gsm-nummer normaliseren naar +324xxxxxxxx, anders null. */

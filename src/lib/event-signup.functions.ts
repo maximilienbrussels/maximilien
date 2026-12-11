@@ -108,24 +108,24 @@ export const getEventSignupAdmin = createServerFn({ method: "GET" })
     `) as Array<Record<string, unknown>>;
     const e = ev[0] ?? {};
     const settings: EventSignupSettings = {
-      descriptionNl: String(e.description_nl ?? ""),
-      descriptionFr: String(e.description_fr ?? ""),
-      descriptionEn: String(e.description_en ?? ""),
-      capacity: e.capacity == null ? null : Number(e.capacity),
-      priceCents: Number(e.price_cents ?? 0),
-      registrationOpen: Boolean(e.registration_open),
-      audience: String(e.audience ?? ""),
+      descriptionNl: String(e["description_nl"] ?? ""),
+      descriptionFr: String(e["description_fr"] ?? ""),
+      descriptionEn: String(e["description_en"] ?? ""),
+      capacity: e["capacity"] == null ? null : Number(e["capacity"]),
+      priceCents: Number(e["price_cents"] ?? 0),
+      registrationOpen: Boolean(e["registration_open"]),
+      audience: String(e["audience"] ?? ""),
     };
     const registrations: AdminRegistration[] = regs.map((r) => ({
-      id: String(r.id),
-      name: String(r.name),
-      email: String(r.email),
-      phone: String(r.phone ?? ""),
-      seats: Number(r.seats),
-      note: String(r.note ?? ""),
-      status: r.status as AdminRegistration["status"],
-      amountCents: Number(r.amount_cents ?? 0),
-      createdAt: String(r.created_at),
+      id: String(r["id"]),
+      name: String(r["name"]),
+      email: String(r["email"]),
+      phone: String(r["phone"] ?? ""),
+      seats: Number(r["seats"]),
+      note: String(r["note"] ?? ""),
+      status: r["status"] as AdminRegistration["status"],
+      amountCents: Number(r["amount_cents"] ?? 0),
+      createdAt: String(r["created_at"]),
     }));
     return { settings, registrations };
   });

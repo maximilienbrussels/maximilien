@@ -168,7 +168,7 @@ export async function completeSocialLogin(
 }
 
 /** Ondertekent de sessie, zet de cookie en stuurt door (gedeeld door alle aanbieders). */
-export async function issueSessionRedirect(): Promise<Response> {
+export async function issueSessionRedirect(..._args: unknown[]): Promise<Response> {
   return new Response("Deze aanmeldingsroute is vervangen. Gebruik de aanmeldpagina.", {
     status: 410,
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },

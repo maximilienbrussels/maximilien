@@ -86,21 +86,21 @@ export async function listUpcomingPublicEvents(): Promise<PublicEvent[]> {
     limit 60
   `) as Array<Record<string, unknown>>;
   return rows.map((r) => {
-    const cap = r.capacity == null ? null : Number(r.capacity);
+    const cap = r["capacity"] == null ? null : Number(r["capacity"]);
     return {
-      id: String(r.id),
-      title: { nl: String(r.title_nl), fr: String(r.title_fr), en: String(r.title_en) },
-      description: { nl: String(r.description_nl ?? ""), fr: String(r.description_fr ?? ""), en: String(r.description_en ?? "") },
-      date: String(r.event_date),
-      startTime: String(r.start_time).slice(0, 5),
-      endTime: String(r.end_time).slice(0, 5),
-      locationId: String(r.location_id),
+      id: String(r["id"]),
+      title: { nl: String(r["title_nl"]), fr: String(r["title_fr"]), en: String(r["title_en"]) },
+      description: { nl: String(r["description_nl"] ?? ""), fr: String(r["description_fr"] ?? ""), en: String(r["description_en"] ?? "") },
+      date: String(r["event_date"]),
+      startTime: String(r["start_time"]).slice(0, 5),
+      endTime: String(r["end_time"]).slice(0, 5),
+      locationId: String(r["location_id"]),
       capacity: cap,
-      seatsLeft: cap == null ? null : Math.max(0, cap - Number(r.taken)),
-      priceCents: Number(r.price_cents ?? 0),
-      registrationOpen: Boolean(r.registration_open),
-      audience: String(r.audience ?? ""),
-      imageUrl: (r.image_url as string | null) ?? null,
+      seatsLeft: cap == null ? null : Math.max(0, cap - Number(r["taken"])),
+      priceCents: Number(r["price_cents"] ?? 0),
+      registrationOpen: Boolean(r["registration_open"]),
+      audience: String(r["audience"] ?? ""),
+      imageUrl: (r["image_url"] as string | null) ?? null,
     };
   });
 }
@@ -320,18 +320,18 @@ export async function sendRegistrationMail(regId: string, kind: "confirmed" | "w
   `) as Array<Record<string, string | number>>;
   const r = rows[0];
   if (!r) return;
-  const lang = (["nl", "fr", "en"].includes(String(r.lang)) ? r.lang : "nl") as SignupLang;
+  const lang = (["nl", "fr", "en"].includes(String(r["lang"])) ? r["lang"] : "nl") as SignupLang;
   const m = MAIL[lang];
   const { shell, escapeHtml, infoGrid, button, mailOrigin } = await import("./email-shell");
   const { sendMail } = await import("./email.server");
-  const title = String(r[`title_${lang}`] || r.title_nl);
-  const d = new Date(`${r.event_date}T12:00:00`).toLocaleDateString(lang === "nl" ? "nl-BE" : lang === "fr" ? "fr-BE" : "en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const title = String(r[`title_${lang}`] || r["title_nl"]);
+  const d = new Date(`${r["event_date"]}T12:00:00`).toLocaleDateString(lang === "nl" ? "nl-BE" : lang === "fr" ? "fr-BE" : "en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const cells = [
-    { label: m.when, value: `${d} · ${String(r.start_time).slice(0, 5)}–${String(r.end_time).slice(0, 5)}` },
-    { label: m.seats, value: String(r.seats) },
-    ...(Number(r.amount_cents) > 0 && kind !== "waitlist" ? [{ label: m.paid, value: `€ ${(Number(r.amount_cents) / 100).toFixed(2).replace(".", ",")}` }] : []),
+    { label: m.when, value: `${d} · ${String(r["start_time"]).slice(0, 5)}–${String(r["end_time"]).slice(0, 5)}` },
+    { label: m.seats, value: String(r["seats"]) },
+    ...(Number(r["amount_cents"]) > 0 && kind !== "waitlist" ? [{ label: m.paid, value: `€ ${(Number(r["amount_cents"]) / 100).toFixed(2).replace(".", ",")}` }] : []),
   ];
-  const cancelUrl = `${mailOrigin()}/inschrijving/annuleren?token=${encodeURIComponent(String(r.cancel_token))}`;
+  const cancelUrl = `${mailOrigin()}/inschrijving/annuleren?token=${encodeURIComponent(String(r["cancel_token"]))}`;
   const subject = `${m[kind]} — ${title}`;
   const html = shell({
     preview: subject,
@@ -341,7 +341,7 @@ export async function sendRegistrationMail(regId: string, kind: "confirmed" | "w
     body: `<p>${escapeHtml(m.intro[kind])}</p>${infoGrid(cells)}
       <p style="margin-top:20px">${escapeHtml(m.cancelHint)}</p>${button(cancelUrl, m.cancel, "forest")}`,
   });
-  await sendMail({ to: String(r.email), subject, html, transactional: true, kind: "event-registration" });
+  await sendMail({ to: String(r["email"]), subject, html, transactional: true, kind: "event-registration" });
 }
 
 const PAYMAIL: Record<SignupLang, { subject: string; intro: string; cta: string; hint: string }> = {
@@ -358,15 +358,15 @@ export async function sendPaymentLinkMail(regId: string, payUrl: string): Promis
   `) as Array<Record<string, string>>;
   const r = rows[0];
   if (!r) return;
-  const lang = (["nl", "fr", "en"].includes(String(r.lang)) ? r.lang : "nl") as SignupLang;
+  const lang = (["nl", "fr", "en"].includes(String(r["lang"])) ? r["lang"] : "nl") as SignupLang;
   const m = PAYMAIL[lang];
   const { shell, escapeHtml, button } = await import("./email-shell");
   const { sendMail } = await import("./email.server");
-  const title = String(r[`title_${lang}`] || r.title_nl);
+  const title = String(r[`title_${lang}`] || r["title_nl"]);
   const subject = `${m.subject} — ${title}`;
   const html = shell({
     preview: subject, kicker: title, title: m.subject, lang,
     body: `<p>${escapeHtml(m.intro)}</p>${button(payUrl, m.cta, "forest")}<p style="margin-top:20px">${escapeHtml(m.hint)}</p>`,
   });
-  await sendMail({ to: String(r.email), subject, html, transactional: true, kind: "event-registration" });
+  await sendMail({ to: String(r["email"]), subject, html, transactional: true, kind: "event-registration" });
 }

@@ -917,7 +917,9 @@ export function getHubMenu(lang: Lang): ResolvedHub[] {
     items: h.items.map((it) => ({
       href: it.href,
       label: (it.i18n[lang] ?? it.i18n.nl).label,
-      hint: (it.i18n[lang] ?? it.i18n.nl).hint,
+      ...((it.i18n[lang] ?? it.i18n.nl).hint !== undefined
+        ? { hint: (it.i18n[lang] ?? it.i18n.nl).hint }
+        : {}),
     })),
   }));
 }

@@ -256,7 +256,7 @@ export async function createCode(input: {
       ${input.kind === "intl" ? input.code : null}, ${input.phone ?? null}, ${input.country ?? null},
       now() + make_interval(secs => ${input.ttlSeconds}))
     returning id`) as { id: string }[];
-  return rows[0].id;
+  return rows[0]!.id;
 }
 
 export type CodeRow = {
