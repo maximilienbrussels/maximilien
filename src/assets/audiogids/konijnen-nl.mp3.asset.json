@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "url": "https://maximilien-media.s3.fr-par.scw.cloud/app-assets/audiogids/konijnen-nl.mp3",
+  "storage": "scaleway",
+  "key": "app-assets/audiogids/konijnen-nl.mp3",
+  "original_filename": "audiogids-konijnen-nl.mp3",
+  "size": 154687,
+  "content_type": "audio/mpeg"
+}

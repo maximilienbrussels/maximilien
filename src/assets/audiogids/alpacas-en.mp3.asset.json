@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "url": "https://maximilien-media.s3.fr-par.scw.cloud/app-assets/audiogids/alpacas-en.mp3",
+  "storage": "scaleway",
+  "key": "app-assets/audiogids/alpacas-en.mp3",
+  "original_filename": "audiogids-alpacas-en.mp3",
+  "size": 116235,
+  "content_type": "audio/mpeg"
+}

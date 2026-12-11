@@ -1,0 +1,135 @@
+[
+  {
+    "capability": "application_code",
+    "source": "GitHub repository: React 19, TanStack Start, Tailwind v4, public/admin/field surfaces",
+    "outcome": "migrate",
+    "status": "code_migrated_with_security_features_pending",
+    "next_action": "Build is clean; public preview verified. Rebuild MFA/passkeys and verify account/admin flows."
+  },
+  {
+    "capability": "database_schema",
+    "source": "neon/neon/migrations/0000_base_schema.sql through 0049_add_owner_emails.sql",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Public farm baseline, profiles, roles and grants are created; recreate and verify remaining business tables before CRUD use."
+  },
+  {
+    "capability": "application_records",
+    "source": "No record export detected; SQL seed files contain reference/demo content",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Request filtered CSV or JSON exports after preview; import bundled reference content where required."
+  },
+  {
+    "capability": "auth_identities",
+    "source": "Custom app_users and app_auth_tokens with password, magic-link, OAuth and passkey sign-in",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Move identities to Lovable authentication with original-ID mapping and first-login email verification/password setup; user export is not attached."
+  },
+  {
+    "capability": "authorization",
+    "source": "portal_admins, role_meta, rights matrix, route and server permission checks",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Separate Cloud roles and has_role exist; verify portal permission checks and admin flows."
+  },
+  {
+    "capability": "uploaded_file_bytes",
+    "source": "S3/Scaleway media library plus bundled public and src assets",
+    "outcome": "preserve_provider_and_migrate_bundled_assets",
+    "status": "bundled_assets_copied_provider_pending",
+    "next_action": "Bundled assets are active; request S3 credentials before live upload verification."
+  },
+  {
+    "capability": "stripe_payments",
+    "source": "Checkout, payment intents, donations, sponsorships, invoices, order payments and webhooks",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Keep Stripe account and provider IDs; verify after secure credential setup."
+  },
+  {
+    "capability": "object_storage",
+    "source": "S3-compatible Scaleway uploads, listing, deletion and presigned media URLs",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Keep provider and request credentials only before live verification."
+  },
+  {
+    "capability": "transactional_email",
+    "source": "Brevo HTTP API, SMTP fallback, templates and diagnostics",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Keep provider configuration and verify safe test paths after credential setup."
+  },
+  {
+    "capability": "ai_features",
+    "source": "Lovable AI Gateway, OpenAI-compatible provider, chat, co-pilot, transcription and speech",
+    "outcome": "preserve_compatible_gateway_features",
+    "status": "pending",
+    "next_action": "Use Lovable AI Gateway where supported and verify safe fallback behavior."
+  },
+  {
+    "capability": "social_integrations",
+    "source": "Bluesky, Mastodon, social feeds and posting",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Retain compatible providers and verify unauthenticated reads where possible."
+  },
+  {
+    "capability": "public_endpoints",
+    "source": "src/routes/api/v1, api/public, health, opening status, media, verification and calendar feeds",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Routes typecheck; verify public contracts and authenticated/signature checks individually."
+  },
+  {
+    "capability": "oauth_callbacks",
+    "source": "Google, GitHub, Bluesky, Mastodon and Rout callbacks",
+    "outcome": "replace_auth_callbacks_and_preserve_compatible_integrations",
+    "status": "in_progress",
+    "next_action": "Managed Google sign-in is enabled; legacy custom-session callbacks return 410. Verify a real Google sign-in."
+  },
+  {
+    "capability": "webhooks",
+    "source": "Stripe, Telegram and Rout webhook handlers",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Preserve signature verification and record cutover URLs."
+  },
+  {
+    "capability": "schedules",
+    "source": "No cron configuration detected in repository manifest",
+    "outcome": "inspect_during_migration",
+    "status": "pending",
+    "next_action": "Check source for scheduled jobs before completion."
+  },
+  {
+    "capability": "secrets",
+    "source": "Database, session, SMTP/Brevo, S3, Stripe, OAuth and social provider variables",
+    "outcome": "replace_database_and_auth_secrets_preserve_provider_secrets",
+    "status": "pending",
+    "next_action": "Use generated Lovable Cloud configuration; request retained provider values through secure secret forms before verification."
+  },
+  {
+    "capability": "cutover",
+    "source": "Three Vercel targets and custom domains for public, admin and field modes",
+    "outcome": "preserve_mode_behavior",
+    "status": "pending",
+    "next_action": "Record new callback/webhook URLs and domain requirements without changing external services."
+  },
+  {
+    "capability": "verification",
+    "source": "Build, TypeScript, Vitest, representative routes and CRUD/auth/provider checks",
+    "outcome": "verify",
+    "status": "in_progress",
+    "next_action": "Build clean; 13 focused tests pass; homepage and staff sign-in screenshot-checked. Account/admin/CRUD/provider flows remain."
+  },
+  {
+    "capability": "mfa_and_passkeys",
+    "source": "Custom TOTP, SMS/Telegram MFA and WebAuthn backed by custom session tokens",
+    "outcome": "rebuild_for_cloud",
+    "status": "pending_disabled",
+    "next_action": "Implement Cloud-native MFA/passkeys; legacy token-minting endpoints and the old security screen are disabled."
+  }
+]
