@@ -3,15 +3,15 @@
     "capability": "application_code",
     "source": "GitHub repository: React 19, TanStack Start, Tailwind v4, public/admin/field surfaces",
     "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Copy application source and assets while preserving target TanStack versions."
+    "status": "code_migrated_with_security_features_pending",
+    "next_action": "Build is clean; public preview verified. Rebuild MFA/passkeys and verify account/admin flows."
   },
   {
     "capability": "database_schema",
     "source": "neon/neon/migrations/0000_base_schema.sql through 0049_add_owner_emails.sql",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Recreate the required schema in Lovable Cloud with grants and RLS."
+    "status": "in_progress",
+    "next_action": "Public farm baseline, profiles, roles and grants are created; recreate and verify remaining business tables before CRUD use."
   },
   {
     "capability": "application_records",
@@ -31,15 +31,15 @@
     "capability": "authorization",
     "source": "portal_admins, role_meta, rights matrix, route and server permission checks",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Preserve roles and permissions in separate role tables with server-side checks and RLS."
+    "status": "in_progress",
+    "next_action": "Separate Cloud roles and has_role exist; verify portal permission checks and admin flows."
   },
   {
     "capability": "uploaded_file_bytes",
     "source": "S3/Scaleway media library plus bundled public and src assets",
     "outcome": "preserve_provider_and_migrate_bundled_assets",
-    "status": "in_progress",
-    "next_action": "Copy bundled assets; preserve S3 integration and request credentials before live verification."
+    "status": "bundled_assets_copied_provider_pending",
+    "next_action": "Bundled assets are active; request S3 credentials before live upload verification."
   },
   {
     "capability": "stripe_payments",
@@ -80,15 +80,15 @@
     "capability": "public_endpoints",
     "source": "src/routes/api/v1, api/public, health, opening status, media, verification and calendar feeds",
     "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Preserve route contracts and verify caller authentication or signatures."
+    "status": "in_progress",
+    "next_action": "Routes typecheck; verify public contracts and authenticated/signature checks individually."
   },
   {
     "capability": "oauth_callbacks",
     "source": "Google, GitHub, Bluesky, Mastodon and Rout callbacks",
     "outcome": "replace_auth_callbacks_and_preserve_compatible_integrations",
-    "status": "pending",
-    "next_action": "Use Lovable authentication callbacks for app sign-in and document provider dashboard URL changes."
+    "status": "in_progress",
+    "next_action": "Managed Google sign-in is enabled; legacy custom-session callbacks return 410. Verify a real Google sign-in."
   },
   {
     "capability": "webhooks",
@@ -122,7 +122,14 @@
     "capability": "verification",
     "source": "Build, TypeScript, Vitest, representative routes and CRUD/auth/provider checks",
     "outcome": "verify",
-    "status": "pending",
-    "next_action": "Run build, routing and focused tests; exercise safe end-to-end flows in preview."
+    "status": "in_progress",
+    "next_action": "Build clean; 13 focused tests pass; homepage and staff sign-in screenshot-checked. Account/admin/CRUD/provider flows remain."
+  },
+  {
+    "capability": "mfa_and_passkeys",
+    "source": "Custom TOTP, SMS/Telegram MFA and WebAuthn backed by custom session tokens",
+    "outcome": "rebuild_for_cloud",
+    "status": "pending_disabled",
+    "next_action": "Implement Cloud-native MFA/passkeys; legacy token-minting endpoints and the old security screen are disabled."
   }
 ]
