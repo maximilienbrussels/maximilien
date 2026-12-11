@@ -91,10 +91,10 @@ export const getPublicProfile = createServerFn({ method: "GET" })
        limit 1`) as Array<Record<string, unknown>>;
     const r = rows[0];
     if (!r) return { status: "not_found" };
-    if (!r.is_public) return { status: "private", publicId: data.id };
+    if (!r["is_public"]) return { status: "private", publicId: data.id };
 
-    const uid = String(r.user_id);
-    const certRows = r.show_certificates || r.show_badges || r.show_timeline
+    const uid = String(r["user_id"]);
+    const certRows = r["show_certificates"] || r["show_badges"] || r["show_timeline"]
       ? ((await db()`
           select c.short_code, c.behaald_op, a.id as academy_id, a.diersoort_naam, a.diersoort_naam_fr, a.diersoort_naam_en, a.badge_icon
             from certificaten c join academies a on a.id = c.academy_id
@@ -103,19 +103,19 @@ export const getPublicProfile = createServerFn({ method: "GET" })
       : [];
     const certs = certRows.map((c) => ({
       academy: {
-        nl: String(c.diersoort_naam ?? ""),
-        fr: String(c.diersoort_naam_fr || c.diersoort_naam || ""),
-        en: String(c.diersoort_naam_en || c.diersoort_naam || ""),
+        nl: String(c["diersoort_naam"] ?? ""),
+        fr: String(c["diersoort_naam_fr"] || c["diersoort_naam"] || ""),
+        en: String(c["diersoort_naam_en"] || c["diersoort_naam"] || ""),
       },
-      code: (c.short_code as string | null) ?? null,
-      icon: (c.badge_icon as string | null) ?? null,
-      date: new Date(c.behaald_op as string).toISOString(),
-      academyId: String(c.academy_id),
+      code: (c["short_code"] as string | null) ?? null,
+      icon: (c["badge_icon"] as string | null) ?? null,
+      date: new Date(c["behaald_op"] as string).toISOString(),
+      academyId: String(c["academy_id"]),
     }));
 
     let followers: number | null = null;
     let following: number | null = null;
-    if (r.show_follows) {
+    if (r["show_follows"]) {
       const f = (await db()`
         select (select count(*)::int from public.app_follows where followee_id = ${uid}::uuid) as followers,
                (select count(*)::int from public.app_follows where follower_id = ${uid}::uuid) as following`) as Array<{ followers: number; following: number }>;
@@ -124,13 +124,13 @@ export const getPublicProfile = createServerFn({ method: "GET" })
     }
 
     let badges: { total: number; achieved: string[] } | null = null;
-    if (r.show_badges) {
+    if (r["show_badges"]) {
       const t = (await db()`select count(*)::int as n from academies where is_active`) as Array<{ n: number }>;
       badges = { total: t[0]?.n ?? 0, achieved: [...new Set(certs.map((c) => c.academyId))] };
     }
 
-    const memberSince = new Date(r.u_created as string).toISOString();
-    const timeline: TimelineItem[] | null = r.show_timeline
+    const memberSince = new Date(r["u_created"] as string).toISOString();
+    const timeline: TimelineItem[] | null = r["show_timeline"]
       ? [
           ...certs.map((c) => ({ kind: "certificate" as const, date: c.date, academy: c.academy, code: c.code, icon: c.icon })),
           { kind: "joined" as const, date: memberSince },
@@ -139,18 +139,18 @@ export const getPublicProfile = createServerFn({ method: "GET" })
           .slice(0, 50)
       : null;
 
-    const name = r.show_name ? ((r.first_name as string) || (r.u_name as string) || null) : null;
+    const name = r["show_name"] ? ((r["first_name"] as string) || (r["u_name"] as string) || null) : null;
     return {
       status: "ok",
       publicId: data.id,
-      name: name ? name.split(" ")[0] : null,
-      avatarUrl: r.show_name ? ((r.pr_avatar as string) || (r.u_avatar as string) || null) : null,
-      bio: (r.bio as string) || null,
+      name: name ? (name.split(" ")[0] ?? null) : null,
+      avatarUrl: r["show_name"] ? ((r["pr_avatar"] as string) || (r["u_avatar"] as string) || null) : null,
+      bio: (r["bio"] as string) || null,
       memberSince,
       followers,
       following,
-      hooi: r.show_hooi ? Number(r.hoefjes_balance ?? 0) : null,
-      certificates: r.show_certificates ? certs.map(({ academyId: _a, ...c }) => c) : null,
+      hooi: r["show_hooi"] ? Number(r["hoefjes_balance"] ?? 0) : null,
+      certificates: r["show_certificates"] ? certs.map(({ academyId: _a, ...c }) => c) : null,
       badges,
       timeline,
     };

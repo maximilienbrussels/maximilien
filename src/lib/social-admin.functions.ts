@@ -256,8 +256,8 @@ export const hardDeleteBlueskyPost = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<{ ok: true }> => {
     await requirePermission(context, "manage_media");
 
-    const identifier = process.env.BSKY_IDENTIFIER;
-    const password = process.env.BSKY_APP_PASSWORD;
+    const identifier = process.env["BSKY_IDENTIFIER"];
+    const password = process.env["BSKY_APP_PASSWORD"];
     if (!identifier || !password) {
       throw new Error(
         "BSKY_IDENTIFIER en BSKY_APP_PASSWORD zijn niet ingesteld — permanent verwijderen op Bluesky is niet mogelijk.",

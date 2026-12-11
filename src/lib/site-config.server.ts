@@ -201,11 +201,11 @@ export async function loadSiteConfig(): Promise<SiteConfig> {
         const links: SocialLink[] = raw.map((r, i) => {
           const o = r as Record<string, unknown>;
           return {
-            id: String(o.id ?? ""),
-            name: String(o.name ?? ""),
-            url: typeof o.url === "string" ? o.url : "",
-            active: o.active === true,
-            order: typeof o.order === "number" ? o.order : i,
+            id: String(o["id"] ?? ""),
+            name: String(o["name"] ?? ""),
+            url: typeof o["url"] === "string" ? o["url"] : "",
+            active: o["active"] === true,
+            order: typeof o["order"] === "number" ? o["order"] : i,
           };
         });
         return links.every((l) => l.id) ? links : DEFAULT_SOCIAL_LINKS;

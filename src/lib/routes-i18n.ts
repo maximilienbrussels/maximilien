@@ -188,7 +188,7 @@ export function slugToKeyAnyLang(slug: string): { key: PageKey; lang: Lang } | n
 export function subSlugToId(key: PageKey, lang: Lang, slug: string): string | null {
   const table = SUB_SLUGS[key];
   if (!table) return null;
-  const id = Object.keys(table).find((k) => table[k][lang] === slug);
+  const id = Object.keys(table).find((k) => table[k]?.[lang] === slug);
   return id ?? null;
 }
 

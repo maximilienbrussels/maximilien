@@ -38,16 +38,16 @@ function levenshtein(a: string, b: string): number {
     i,
     ...Array(b.length).fill(0),
   ]);
-  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let j = 0; j <= b.length; j++) dp[0]![j] = j;
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {
-      dp[i][j] =
+      dp[i]![j] =
         a[i - 1] === b[j - 1]
-          ? dp[i - 1][j - 1]
-          : 1 + Math.min(dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1]);
+          ? dp[i - 1]![j - 1]!
+          : 1 + Math.min(dp[i - 1]![j - 1]!, dp[i - 1]![j]!, dp[i]![j - 1]!);
     }
   }
-  return dp[a.length][b.length];
+  return dp[a.length]![b.length]!;
 }
 
 /** Geeft de dichtstbijzijnde geldige prefixen voor een (fout getypte) prefix. */

@@ -33,7 +33,7 @@ function buildInput(payment: PaymentRow, intent: Stripe.PaymentIntent): Transact
   if (typeof meta["date"] === "string") base.eventDate = meta["date"];
   if (typeof meta["participant"] === "string") base.participantName = meta["participant"];
   if (Array.isArray(meta["practicalInfo"])) base.practicalInfo = meta["practicalInfo"] as string[];
-  if (Array.isArray(meta["items"])) base.items = meta["items"] as TransactionalInput["items"];
+  if (Array.isArray(meta["items"])) base.items = meta["items"] as NonNullable<TransactionalInput["items"]>;
   if (typeof meta["pickupSlot"] === "string") base.pickupSlot = meta["pickupSlot"];
   if (Array.isArray(meta["openingHours"])) base.openingHours = meta["openingHours"] as string[];
   if (payment.kind === "ticket" && !base.participantName && name) base.participantName = name;
@@ -281,7 +281,7 @@ async function notifyInvitationOrder(session: Stripe.Checkout.Session): Promise<
     html: `<h2>Nieuwe bestelling gedrukte uitnodigingen</h2><table cellpadding="6">${rows
       .map(([k, v]) => `<tr><td style="color:#6b6b6b">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`)
       .join("")}</table><p>Maak de kaarten opnieuw aan in de uitnodigingseditor op /bezoekers/familie met bovenstaande gegevens.</p>`,
-    replyTo: session.customer_details?.email ?? undefined,
+    ...(session.customer_details?.email ? { replyTo: session.customer_details.email } : {}),
     kind: "invitation-order",
   });
 }

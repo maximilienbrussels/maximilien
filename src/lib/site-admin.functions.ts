@@ -201,13 +201,13 @@ export const saveAnnouncement = createServerFn({ method: "POST" })
       actorEmail: email,
       action: "update",
       entity: "site_announcement",
-      entityId: String(row.id),
+      entityId: String(row["id"]),
       summary: `Aankondiging ${data.active ? "actief" : "inactief"}`,
     });
 
     return {
-      id: String(row.id),
-      active: Boolean(row.active),
+      id: String(row["id"]),
+      active: Boolean(row["active"]),
       tone: data.tone,
       message: { nl: data.messageNl, fr: data.messageFr, en: data.messageEn },
       linkUrl: data.linkUrl || null,

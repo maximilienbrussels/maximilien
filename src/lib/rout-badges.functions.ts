@@ -23,7 +23,17 @@ export const issueBadge = createServerFn({ method: "POST" })
     // Badges uitreiken is een beheeractie, geen leesrecht.
     await requirePermission(context, "manage_academy");
     const { issueRoutBadge } = await import("./rout-extras.server");
-    return issueRoutBadge(data, String(context.userId));
+    return issueRoutBadge({
+      recipient_handle: data.recipient_handle,
+      badge_slug: data.badge_slug,
+      issue_date: data.issue_date,
+      metadata: {
+        title: data.metadata.title,
+        ...(data.metadata.description !== undefined ? { description: data.metadata.description } : {}),
+        ...(data.metadata.verification_url !== undefined ? { verification_url: data.metadata.verification_url } : {}),
+      },
+      ...(data.idempotency_key !== undefined ? { idempotency_key: data.idempotency_key } : {}),
+    }, String(context.userId));
   });
 
 export const fetchIssuedBadges = createServerFn({ method: "GET" })

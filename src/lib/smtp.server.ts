@@ -41,8 +41,8 @@ const DEFAULT_FROM_ADDRESS = "no-reply@send.maximilien.site";
 
 /** Afzenderadres: eerst BREVO_SENDER_EMAIL, dan SMTP_FROM, dan de terugval. */
 function envFromAddress(): string {
-  const brevoSender = process.env.BREVO_SENDER_EMAIL?.trim();
-  return brevoSender || process.env.SMTP_FROM?.trim() || "";
+  const brevoSender = process.env["BREVO_SENDER_EMAIL"]?.trim();
+  return brevoSender || process.env["SMTP_FROM"]?.trim() || "";
 }
 
 function parsePort(value: unknown, fallback: number): number {
@@ -96,11 +96,11 @@ export async function resolveSmtpConfig(): Promise<SmtpConfig> {
   const dbComplete = Boolean(db?.host && db?.username && db?.password);
 
   const envFrom = splitFrom(envFromAddress());
-  const envFromName = process.env.BREVO_SENDER_NAME?.trim() || envFrom.name;
-  const host = (dbComplete ? db!.host : process.env.SMTP_HOST) ?? "";
-  const username = (dbComplete ? db!.username : process.env.SMTP_USER) ?? "";
-  const password = (dbComplete ? db!.password : process.env.SMTP_PASS) ?? "";
-  const port = dbComplete ? parsePort(db!.port, 465) : parsePort(process.env.SMTP_PORT, 465);
+  const envFromName = process.env["BREVO_SENDER_NAME"]?.trim() || envFrom.name;
+  const host = (dbComplete ? db!.host : process.env["SMTP_HOST"]) ?? "";
+  const username = (dbComplete ? db!.username : process.env["SMTP_USER"]) ?? "";
+  const password = (dbComplete ? db!.password : process.env["SMTP_PASS"]) ?? "";
+  const port = dbComplete ? parsePort(db!.port, 465) : parsePort(process.env["SMTP_PORT"], 465);
 
   // Afzender mag altijd uit de databank komen, ook als de rest uit de omgeving komt.
   const fromAddress = (
@@ -141,7 +141,7 @@ export async function smtpConfigStatus(): Promise<SmtpConfigStatus> {
 
 /** j***@example.com — genoeg om te herkennen, niet genoeg om te profileren. */
 export function maskEmail(value: string): string {
-  const [local, domain] = String(value).split("@");
+  const [local = "", domain] = String(value).split("@");
   if (!domain) return "onbekend";
   const head = local.slice(0, 1) || "?";
   return `${head}${"*".repeat(Math.max(local.length - 1, 1))}@${domain}`;
