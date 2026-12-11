@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** Server-only Cloud data and token verification for imported API routes. */
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { DataClient } from "./db-types";
 
-function cloudClient(token: string | null): SupabaseClient<Database> {
+function cloudClient(token: string | null) {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("Lovable Cloud server configuration is missing.");
@@ -12,7 +12,7 @@ function cloudClient(token: string | null): SupabaseClient<Database> {
   return createClient<Database>(url, key, {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     global: {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
       fetch: (input, init) => {
         const headers = new Headers(init?.headers);
         if (token) headers.set("Authorization", `Bearer ${token}`);

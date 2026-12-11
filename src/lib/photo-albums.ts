@@ -160,32 +160,32 @@ export function albumForSpecies(species: string): Photo[] {
 
 /** Brede selectie voor de sfeergalerij op de dierenpagina. */
 export const FARM_HIGHLIGHTS: Photo[] = [
-  ...PHOTO_ALBUMS.geiten!,
-  ...PHOTO_ALBUMS.ezels!,
-  ...PHOTO_ALBUMS.kippen!,
-  ...PHOTO_ALBUMS.eenden!,
-  ...PHOTO_ALBUMS.konijnen!,
-  ...PHOTO_ALBUMS.cavias!,
-  ...PHOTO_ALBUMS.pauwen!,
-  ...PHOTO_ALBUMS.alpacas!,
-  ...PHOTO_ALBUMS.schapen!,
-  ...PHOTO_ALBUMS.pony!,
+  ...PHOTO_ALBUMS["geiten"]!,
+  ...PHOTO_ALBUMS["ezels"]!,
+  ...PHOTO_ALBUMS["kippen"]!,
+  ...PHOTO_ALBUMS["eenden"]!,
+  ...PHOTO_ALBUMS["konijnen"]!,
+  ...PHOTO_ALBUMS["cavias"]!,
+  ...PHOTO_ALBUMS["pauwen"]!,
+  ...PHOTO_ALBUMS["alpacas"]!,
+  ...PHOTO_ALBUMS["schapen"]!,
+  ...PHOTO_ALBUMS["pony"]!,
 ];
 
 /** Moestuin, boomgaard, vijver, paden en het erf. */
 export const GARDEN_HIGHLIGHTS: Photo[] = [
-  ...PHOTO_ALBUMS.moestuin!,
-  ...PHOTO_ALBUMS.boomgaard!,
-  ...PHOTO_ALBUMS.vijver!,
-  ...PHOTO_ALBUMS.paden!,
-  ...PHOTO_ALBUMS.erf!,
+  ...PHOTO_ALBUMS["moestuin"]!,
+  ...PHOTO_ALBUMS["boomgaard"]!,
+  ...PHOTO_ALBUMS["vijver"]!,
+  ...PHOTO_ALBUMS["paden"]!,
+  ...PHOTO_ALBUMS["erf"]!,
 ];
 
 /** Bezoek: kinderen, speeltuin en educatie. */
 export const VISIT_HIGHLIGHTS: Photo[] = [
-  ...PHOTO_ALBUMS.kinderen!,
-  ...PHOTO_ALBUMS.speeltuin!,
-  ...PHOTO_ALBUMS.educatie!,
+  ...PHOTO_ALBUMS["kinderen"]!,
+  ...PHOTO_ALBUMS["speeltuin"]!,
+  ...PHOTO_ALBUMS["educatie"]!,
 ];
 
 export function toCarousel(photos: Photo[], lang: Lang) {

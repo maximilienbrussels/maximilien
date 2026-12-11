@@ -133,7 +133,7 @@ export function mapBooking(row: BookingRow, notes: NoteRow[]): Booking {
     type: row.type as Booking["type"],
     status: row.status as Booking["status"],
     client_name: row.client_name,
-    client_org: row.client_org ?? undefined,
+    ...(row.client_org !== null ? { client_org: row.client_org } : {}),
     client_email: row.client_email,
     client_phone: row.client_phone,
     date: row.event_date,

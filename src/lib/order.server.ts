@@ -176,7 +176,7 @@ export async function persistOrder(input: OrderInput): Promise<OrderResult> {
   const submissionId = await logSubmission({
     form: "webshop",
     category: "webshop",
-    name: input.naam,
+    ...(input.naam !== undefined ? { name: input.naam } : {}),
     email: input.email,
     subject: `Bestelling ${orderReference}`,
     message: orderLines.map((l) => `${l.aantal} × ${l.titel}`).join("\n"),
@@ -206,7 +206,7 @@ export async function persistOrder(input: OrderInput): Promise<OrderResult> {
       if (org.iban) bank = { begunstigde: org.naam, iban: org.iban, bic: org.bic };
     }
     const receipt = orderEmail({
-      naam: input.naam,
+      ...(input.naam !== undefined ? { naam: input.naam } : {}),
       ...(bank ? { bank } : {}),
       ordernummer: orderReference,
       code: communication,
@@ -214,8 +214,8 @@ export async function persistOrder(input: OrderInput): Promise<OrderResult> {
       totaal_cent: total,
       lang: input.lang ?? "nl",
       lijnen: orderLines,
-      qrUrl: pickupQrUrl ?? undefined,
-      passUrl: pickupPassUrl ?? undefined,
+      ...(pickupQrUrl ? { qrUrl: pickupQrUrl } : {}),
+      ...(pickupPassUrl ? { passUrl: pickupPassUrl } : {}),
       byo: packagingOption === "BYO",
       ...(payOnPickup ? { payOnPickup: { notice: payOnPickupNotice ?? "" } } : {}),
     });

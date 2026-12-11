@@ -6,7 +6,7 @@
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/neon";
 
 export function hasGateway(): boolean {
-  return !!(process.env.LOVABLE_API_KEY && process.env.NEON_API_KEY);
+  return !!(process.env["LOVABLE_API_KEY"] && process.env["NEON_API_KEY"]);
 }
 
 type Stmt = { query: string; params: unknown[] };
@@ -15,8 +15,8 @@ async function post(body: unknown): Promise<any> {
   const res = await fetch(`${GATEWAY_URL}/sql`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.LOVABLE_API_KEY}`,
-      "X-Connection-Api-Key": process.env.NEON_API_KEY ?? "",
+      Authorization: `Bearer ${process.env["LOVABLE_API_KEY"]}`,
+      "X-Connection-Api-Key": process.env["NEON_API_KEY"] ?? "",
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
@@ -41,7 +41,7 @@ class UnsafeRaw {
 }
 
 function build(strings: TemplateStringsArray, values: unknown[]): Stmt {
-  let query = strings[0];
+  let query = strings[0] ?? "";
   const params: unknown[] = [];
   values.forEach((v, i) => {
     if (v instanceof UnsafeRaw) query += v.text;
@@ -49,7 +49,7 @@ function build(strings: TemplateStringsArray, values: unknown[]): Stmt {
       params.push(v instanceof Date ? v.toISOString() : v);
       query += `$${params.length}`;
     }
-    query += strings[i + 1];
+    query += strings[i + 1] ?? "";
   });
   return { query, params };
 }
