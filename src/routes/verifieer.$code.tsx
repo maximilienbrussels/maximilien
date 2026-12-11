@@ -291,7 +291,7 @@ function VerifieerCodePage() {
                       navigate({
                         to: "/verifieer/$code",
                         params: { code: clean.replace(parsedPrefix ?? "", prefix) },
-                        search: {},
+                        search: true,
                       })
                     }
                     className="rounded-full border border-border bg-background px-3 py-1 text-xs font-mono uppercase tracking-widest hover:border-[color:var(--color-terracotta)]"
