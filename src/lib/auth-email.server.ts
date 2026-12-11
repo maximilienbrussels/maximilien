@@ -135,7 +135,12 @@ async function deliver(
   code?: string,
 ) {
   const { authActionEmail, sendMail } = await import("./email.server");
-  const { subject, html } = authActionEmail(kind, { naam, url, lang, code });
+  const { subject, html } = authActionEmail(kind, {
+    ...(naam !== undefined ? { naam } : {}),
+    url,
+    lang,
+    ...(code !== undefined ? { code } : {}),
+  });
   console.info(`[auth-mail] kind=${kind} status=dispatching callback=${new URL(url).origin}`);
   return sendMail({
     to: email,
@@ -311,7 +316,13 @@ export async function sendTeamLoginCode(
         `[auth-mail] kind=teamMagic status=failed code=${res.reason ?? "unknown"} detail=${res.error ?? "geen detail"}`,
       );
     }
-    return { delivered: res.sent, reason: res.reason, error: res.error, code, url };
+    return {
+      delivered: res.sent,
+      ...(res.reason !== undefined ? { reason: res.reason } : {}),
+      ...(res.error !== undefined ? { error: res.error } : {}),
+      ...(code !== undefined ? { code } : {}),
+      url,
+    };
   } catch (error) {
     console.error(
       `[auth-mail] kind=teamMagic status=exception detail=${error instanceof Error ? error.message : "onbekend"}`,
@@ -320,7 +331,7 @@ export async function sendTeamLoginCode(
       delivered: false,
       reason: "send_failed",
       error: error instanceof Error ? error.message : "onbekend",
-      code,
+      ...(code !== undefined ? { code } : {}),
       url,
     };
   }

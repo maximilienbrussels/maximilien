@@ -378,7 +378,7 @@ export function VisitPage() {
           <PhotoCarousel
             title={tx(KIDS_TITLE[lang])}
             photos={mergedCarousel(
-              [...PHOTO_ALBUMS.kinderen!, ...PHOTO_ALBUMS.speeltuin!, ...PHOTO_ALBUMS.educatie!],
+              [...PHOTO_ALBUMS["kinderen"]!, ...PHOTO_ALBUMS["speeltuin"]!, ...PHOTO_ALBUMS["educatie"]!],
               managed,
               ["kinderen", "speeltuin", "educatie"],
               lang,
@@ -392,11 +392,11 @@ export function VisitPage() {
             title={c.photos}
             photos={mergedCarousel(
               [
-                ...PHOTO_ALBUMS.moestuin!,
-                ...PHOTO_ALBUMS.boomgaard!,
-                ...PHOTO_ALBUMS.erf!,
-                ...PHOTO_ALBUMS.vijver!,
-                ...PHOTO_ALBUMS.paden!,
+                ...PHOTO_ALBUMS["moestuin"]!,
+                ...PHOTO_ALBUMS["boomgaard"]!,
+                ...PHOTO_ALBUMS["erf"]!,
+                ...PHOTO_ALBUMS["vijver"]!,
+                ...PHOTO_ALBUMS["paden"]!,
               ],
               managed,
               ["moestuin", "boomgaard", "erf", "vijver", "paden"],

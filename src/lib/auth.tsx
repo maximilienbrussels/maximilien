@@ -38,10 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let base: AuthUser = {
       id: authUser.id,
       email: authUser.email ?? null,
-      name: (meta.full_name as string) ?? (meta.name as string) ?? null,
+      name: (meta["full_name"] as string) ?? (meta["name"] as string) ?? null,
       role: "customer",
       hoefjes: 0,
-      avatarUrl: (meta.avatar_url as string) ?? null,
+      avatarUrl: (meta["avatar_url"] as string) ?? null,
     };
     const sb = await getAuthClient();
     const { data } = !sb

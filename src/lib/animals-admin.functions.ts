@@ -23,8 +23,6 @@ async function readAll(): Promise<AdminAnimal[]> {
   const { db, hasDatabase } = await import("@/lib/neon.server");
   if (!hasDatabase()) return [];
   try {
-    const { ensureAnimalColumns } = await import("@/lib/data.functions");
-    await ensureAnimalColumns();
     const rows = (await db()`
       select id, name, species, description, image_url, arrived_on::text as arrived_on
         from animals

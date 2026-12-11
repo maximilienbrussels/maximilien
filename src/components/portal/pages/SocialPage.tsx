@@ -100,7 +100,7 @@ function IncomingTab({ canManage }: { canManage: boolean }) {
       text: p.text,
       createdAt: p.createdAt,
       url: p.url,
-      image: p.media[0]?.preview,
+      image: p.media[0]?.preview ?? "",
     })),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 

@@ -38,14 +38,16 @@ export function optiePermutatie(sessie: string, vraagId: string, n: number): num
   const rand = rng(hash32(`${sessie}:${vraagId}`));
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
+    const current = order[i]!;
+    order[i] = order[j]!;
+    order[j] = current;
   }
   return order;
 }
 
 /** Zet een lijst opties om naar de geschudde weergavevolgorde. */
 export function schudOpties<T>(opties: T[], perm: number[]): T[] {
-  return perm.map((echt) => opties[echt]);
+  return perm.map((echt) => opties[echt]!);
 }
 
 /** Rekent een gekozen weergave-index terug naar de echte index. */
@@ -64,7 +66,9 @@ export function shuffle<T>(arr: readonly T[]): T[] {
   const pool = arr.slice();
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+    const current = pool[i]!;
+    pool[i] = pool[j]!;
+    pool[j] = current;
   }
   return pool;
 }

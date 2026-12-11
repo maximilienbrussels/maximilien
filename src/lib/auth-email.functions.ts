@@ -180,7 +180,11 @@ export const registerAccount = createServerFn({ method: "POST" })
 
     // Account aanmaken (bestaand adres krijgt geen foutmelding: dat zou
     // verraden welke e-mailadressen geregistreerd zijn).
-    await auth.createUser({ email: data.email, password: data.password, name: data.naam });
+    await auth.createUser({
+      email: data.email,
+      password: data.password,
+      ...(data.naam !== undefined ? { name: data.naam } : {}),
+    });
 
     try {
       await sendAuthLink("verify", data.email, data.naam, "/account", lang);

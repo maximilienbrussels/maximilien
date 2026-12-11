@@ -1297,7 +1297,7 @@ function PasswordCard({ email, c }: { email: string | null; c: Copy }) {
           setErrors((prev) => ({ ...prev, [errKey]: "" }));
         }}
         aria-invalid={!!errors[errKey]}
-        aria-describedby={errors[errKey] ? `${id}-error` : undefined}
+        {...(errors[errKey] ? { "aria-describedby": `${id}-error` } : {})}
         className="mt-1 h-12"
       />
       {errors[errKey] ? (

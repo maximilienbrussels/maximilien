@@ -36,7 +36,7 @@ export async function apiFetch<T>(
   if (!res.ok) {
     const record = (payload ?? {}) as { error?: string; code?: string };
     const error = new Error(record.error || `Er ging iets mis [${res.status}].`) as ApiError;
-    error.code = record.code;
+    if (record.code !== undefined) error.code = record.code;
     error.status = res.status;
     throw error;
   }

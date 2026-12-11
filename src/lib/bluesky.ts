@@ -113,7 +113,7 @@ function cleanEmbed(embed: RawEmbed | undefined): { images: BskyImage[]; video: 
     .map((img) => ({
       url: img.fullsize ?? img.thumb ?? "",
       alt: img.alt ?? "",
-      aspectRatio: img.aspectRatio,
+      ...(img.aspectRatio !== undefined ? { aspectRatio: img.aspectRatio } : {}),
     }))
     .filter((i) => Boolean(i.url));
   const video = media?.playlist

@@ -194,6 +194,7 @@ async function generateDpopKey(): Promise<DpopKey & { privateJwk: JsonWebKey }> 
   ]);
   const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
   const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  if (!jwk.kty || !jwk.crv || !jwk.x || !jwk.y) throw new Error("Ongeldige publieke DPoP-sleutel");
   return {
     privateKey: pair.privateKey,
     privateJwk,
@@ -209,6 +210,9 @@ async function importDpopKey(privateJwk: JsonWebKey): Promise<DpopKey> {
     false,
     ["sign"],
   );
+  if (!privateJwk.kty || !privateJwk.crv || !privateJwk.x || !privateJwk.y) {
+    throw new Error("Ongeldige private DPoP-sleutel");
+  }
   return {
     privateKey,
     publicJwk: { kty: privateJwk.kty, crv: privateJwk.crv, x: privateJwk.x, y: privateJwk.y },

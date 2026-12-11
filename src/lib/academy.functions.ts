@@ -258,7 +258,12 @@ export const checkAntwoord = createServerFn({ method: "POST" })
     )[0];
     if (!vraag) throw new Error("Vraag niet gevonden");
 
-    const oordeel = await beoordeel(vraag, data);
+    const oordeel = await beoordeel(vraag, {
+      sessie: data.sessie,
+      vraag_id: data.vraag_id,
+      ...(data.gekozen_index !== undefined ? { gekozen_index: data.gekozen_index } : {}),
+      ...(data.getal !== undefined ? { getal: data.getal } : {}),
+    });
     return {
       ...oordeel,
       wist_je_dat: vraag.wist_je_dat ?? null,
@@ -341,8 +346,8 @@ export const submitExamen = createServerFn({ method: "POST" })
       const oordeel = await beoordeel(v, {
         sessie: data.sessie,
         vraag_id: a.vraag_id,
-        gekozen_index: a.gekozen_index,
-        getal: a.getal,
+        ...(a.gekozen_index !== undefined ? { gekozen_index: a.gekozen_index } : {}),
+        ...(a.getal !== undefined ? { getal: a.getal } : {}),
       });
       if (oordeel.juist) correct++;
     }

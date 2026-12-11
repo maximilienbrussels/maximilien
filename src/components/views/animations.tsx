@@ -191,7 +191,7 @@ export function AnimationsIndexPage() {
             <ul className="mt-3 space-y-1.5 text-sm text-foreground/90">
               {PICNIC_OPTIONS.map((p) => (
                 <li key={p.id} className="flex justify-between gap-3">
-                  <span>{tx(PICNIC_LABELS[lang][p.id])}</span>
+                  <span>{tx(PICNIC_LABELS[lang][p.id] ?? p.id)}</span>
                   <span className="text-muted-foreground">
                     {p.price === 0 ? c.picnicFree : `€ ${p.price}`}
                   </span>

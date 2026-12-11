@@ -131,11 +131,11 @@ export function AnimalsPage() {
             title={c.gardenGallery}
             photos={mergedCarousel(
               [
-                ...PHOTO_ALBUMS.moestuin!,
-                ...PHOTO_ALBUMS.boomgaard!,
-                ...PHOTO_ALBUMS.erf!,
-                ...PHOTO_ALBUMS.vijver!,
-                ...PHOTO_ALBUMS.paden!,
+                ...PHOTO_ALBUMS["moestuin"]!,
+                ...PHOTO_ALBUMS["boomgaard"]!,
+                ...PHOTO_ALBUMS["erf"]!,
+                ...PHOTO_ALBUMS["vijver"]!,
+                ...PHOTO_ALBUMS["paden"]!,
               ],
               managed,
               ["moestuin", "boomgaard", "erf", "vijver", "paden"],
