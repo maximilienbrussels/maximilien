@@ -144,7 +144,7 @@ export function InvitationEditor() {
     setBusy("pdf");
     setErr(null);
     try { (await buildPdf()).save(fileName()); }
-    catch (e) { console.error("[uitnodiging] PDF mislukt", e); setErr(u.failed); }
+    catch (e) { console.error("[uitnodiging] PDF mislukt", e); setErr(u["failed"] ?? null); }
     finally { setBusy(null); }
   }
   async function print() {
@@ -158,12 +158,12 @@ export function InvitationEditor() {
       if (win) win.location.replace(url);
       else pdf.save(fileName());
       window.setTimeout(() => URL.revokeObjectURL(url), 300000);
-    } catch (e) { win?.close(); console.error("[uitnodiging] afdrukken mislukt", e); setErr(u.failed); } finally { setBusy(null); }
+    } catch (e) { win?.close(); console.error("[uitnodiging] afdrukken mislukt", e); setErr(u["failed"] ?? null); } finally { setBusy(null); }
   }
   async function order(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
-    if (!f.child.trim() || !f.date) { setErr(u.needChild); return; }
+    if (!f.child.trim() || !f.date) { setErr(u["needChild"] ?? null); return; }
     setBusy("order");
     try {
       const r = await fetch("/api/invitation/order-session", {
@@ -172,8 +172,8 @@ export function InvitationEditor() {
       });
       const j = (await r.json().catch(() => ({}))) as { url?: string };
       if (r.ok && j.url) window.location.assign(j.url);
-      else setErr(u.failed);
-    } catch { setErr(u.failed); } finally { setBusy(null); }
+      else setErr(u["failed"] ?? null);
+    } catch { setErr(u["failed"] ?? null); } finally { setBusy(null); }
   }
 
   const input = "mt-1.5 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-[color:var(--color-terracotta)]";
@@ -183,15 +183,15 @@ export function InvitationEditor() {
 
   return (
     <section id="uitnodiging" className="mt-10 scroll-mt-24 rounded-3xl border border-[color:var(--color-terracotta)]/40 bg-card p-5 md:p-8">
-      <p className="text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-terracotta)]">{u.kicker}</p>
-      <h3 className="font-serif mt-1 text-2xl text-[color:var(--ink-forest)] md:text-3xl">{u.title}</h3>
-      <p className="mt-2 max-w-2xl text-sm text-foreground/90">{u.lede}</p>
-      {ordered && <p className="mt-4 rounded-2xl bg-[color:var(--color-sage)]/15 p-4 text-sm">{u.ordered}</p>}
+      <p className="text-[10px] uppercase tracking-[0.25em] text-[color:var(--color-terracotta)]">{u["kicker"]}</p>
+      <h3 className="font-serif mt-1 text-2xl text-[color:var(--ink-forest)] md:text-3xl">{u["title"]}</h3>
+      <p className="mt-2 max-w-2xl text-sm text-foreground/90">{u["lede"]}</p>
+      {ordered && <p className="mt-4 rounded-2xl bg-[color:var(--color-sage)]/15 p-4 text-sm">{u["ordered"]}</p>}
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="grid content-start gap-4 sm:grid-cols-2">
           <fieldset className="sm:col-span-2">
-            <legend className={lab}>{u.cardLang}</legend>
+            <legend className={lab}>{u["cardLang"]}</legend>
             <div className="mt-1.5 flex gap-2">
               {(["nl", "fr", "en"] as const).map((l) => (
                 <button key={l} type="button" aria-pressed={f.cardLang === l} onClick={() => set("cardLang", l)}
@@ -199,46 +199,46 @@ export function InvitationEditor() {
               ))}
             </div>
           </fieldset>
-          <label><span className={lab}>{u.child}</span><input value={f.child} maxLength={M.child} onChange={(e) => set("child", e.target.value)} className={input} /></label>
-          <label><span className={lab}>{u.age}</span><input value={f.age} inputMode="numeric" maxLength={M.age} onChange={(e) => set("age", e.target.value.replace(/\D/g, ""))} className={input} /></label>
-          <label className="sm:col-span-2"><span className={lab}>{u.guest}</span><textarea value={f.guest} rows={4} maxLength={M.guest} placeholder={u.guestHint} onChange={(e) => set("guest", e.target.value)} className={`${input} h-auto py-2`} /><span className="mt-1 block text-xs text-muted-foreground">{u.guestMulti} ({guests.filter(Boolean).length})</span></label>
-          <label className="sm:col-span-2"><span className={lab}>{u.date}</span><input type="date" value={f.date} onChange={(e) => set("date", e.target.value)} className={input} /></label>
-          <label><span className={lab}>{u.from}</span><input type="time" value={f.from} onChange={(e) => set("from", e.target.value)} className={input} /></label>
-          <label><span className={lab}>{u.to}</span><input type="time" value={f.to} onChange={(e) => set("to", e.target.value)} className={input} /></label>
-          <label><span className={lab}>{u.rsvpName}</span><input value={f.rsvpName} maxLength={M.rsvpName} onChange={(e) => set("rsvpName", e.target.value)} className={input} /></label>
-          <label><span className={lab}>{u.rsvpPhone}</span><input type="tel" value={f.rsvpPhone} maxLength={M.rsvpPhone} onChange={(e) => set("rsvpPhone", e.target.value)} className={input} /></label>
-          <label className="sm:col-span-2"><span className={lab}>{u.rsvpBy}</span><input type="date" value={f.rsvpBy} onChange={(e) => set("rsvpBy", e.target.value)} className={input} /></label>
-          <label className="sm:col-span-2"><span className={lab}>{u.note}</span><input value={f.note} maxLength={M.note} placeholder={u.notePh} onChange={(e) => set("note", e.target.value)} className={input} /></label>
+          <label><span className={lab}>{u["child"]}</span><input value={f.child} maxLength={M.child} onChange={(e) => set("child", e.target.value)} className={input} /></label>
+          <label><span className={lab}>{u["age"]}</span><input value={f.age} inputMode="numeric" maxLength={M.age} onChange={(e) => set("age", e.target.value.replace(/\D/g, ""))} className={input} /></label>
+          <label className="sm:col-span-2"><span className={lab}>{u["guest"]}</span><textarea value={f.guest} rows={4} maxLength={M.guest} placeholder={u["guestHint"]} onChange={(e) => set("guest", e.target.value)} className={`${input} h-auto py-2`} /><span className="mt-1 block text-xs text-muted-foreground">{u["guestMulti"]} ({guests.filter(Boolean).length})</span></label>
+          <label className="sm:col-span-2"><span className={lab}>{u["date"]}</span><input type="date" value={f.date} onChange={(e) => set("date", e.target.value)} className={input} /></label>
+          <label><span className={lab}>{u["from"]}</span><input type="time" value={f.from} onChange={(e) => set("from", e.target.value)} className={input} /></label>
+          <label><span className={lab}>{u["to"]}</span><input type="time" value={f.to} onChange={(e) => set("to", e.target.value)} className={input} /></label>
+          <label><span className={lab}>{u["rsvpName"]}</span><input value={f.rsvpName} maxLength={M.rsvpName} onChange={(e) => set("rsvpName", e.target.value)} className={input} /></label>
+          <label><span className={lab}>{u["rsvpPhone"]}</span><input type="tel" value={f.rsvpPhone} maxLength={M.rsvpPhone} onChange={(e) => set("rsvpPhone", e.target.value)} className={input} /></label>
+          <label className="sm:col-span-2"><span className={lab}>{u["rsvpBy"]}</span><input type="date" value={f.rsvpBy} onChange={(e) => set("rsvpBy", e.target.value)} className={input} /></label>
+          <label className="sm:col-span-2"><span className={lab}>{u["note"]}</span><input value={f.note} maxLength={M.note} placeholder={u["notePh"]} onChange={(e) => set("note", e.target.value)} className={input} /></label>
           <button type="button" onClick={() => setF(EMPTY(f.cardLang))} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-2 hover:underline sm:col-span-2">
-            <RotateCcw className="h-3.5 w-3.5" /> {u.reset}
+            <RotateCcw className="h-3.5 w-3.5" /> {u["reset"]}
           </button>
         </div>
 
         <div className="min-w-0">
-          <p className={lab}>{u.front}</p>
-          <div className="mt-1.5 overflow-hidden rounded-lg shadow-md ring-1 ring-border"><CardFront f={f} guest={guests[0]} /></div>
+          <p className={lab}>{u["front"]}</p>
+          <div className="mt-1.5 overflow-hidden rounded-lg shadow-md ring-1 ring-border"><CardFront f={f} {...(guests[0] !== undefined ? { guest: guests[0] } : {})} /></div>
           <div ref={guestsRef} aria-hidden="true" style={{ position: "fixed", left: "-10000px", top: 0, width: "1033px", pointerEvents: "none" }}>
             {guests.map((g, i) => <div key={i} data-card><CardFront f={f} guest={g} /></div>)}
             <div data-back><CardBack f={f} /></div>
           </div>
-          <p className={`${lab} mt-4`}>{u.back}</p>
+          <p className={`${lab} mt-4`}>{u["back"]}</p>
           <div className="mt-1.5 overflow-hidden rounded-lg shadow-md ring-1 ring-border"><CardBack f={f} /></div>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button type="button" onClick={print} disabled={!!busy} className="min-h-[48px] rounded-full px-5 text-xs">
-              {busy === "print" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />} {busy === "print" ? u.busy : u.print}
+              {busy === "print" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />} {busy === "print" ? u["busy"] : u["print"]}
             </Button>
             <Button variant="outline" type="button" onClick={save} disabled={!!busy} className="min-h-[48px] rounded-full px-5 text-xs">
-              {busy === "pdf" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {busy === "pdf" ? u.busy : u.save}
+              {busy === "pdf" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} {busy === "pdf" ? u["busy"] : u["save"]}
             </Button>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">{u.sheet}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{u["sheet"]}</p>
           {err && <p role="alert" className="mt-2 text-sm text-destructive">{tx(err)}</p>}
-          <a href={OLD_ASSETS.uitnodigingMaFeteChampetre} download="ma-fete-champetre-blanco.pdf" className="mt-1 inline-block text-xs text-[color:var(--color-terracotta)] underline-offset-2 hover:underline">{u.original}</a>
+          <a href={OLD_ASSETS.uitnodigingMaFeteChampetre} download="ma-fete-champetre-blanco.pdf" className="mt-1 inline-block text-xs text-[color:var(--color-terracotta)] underline-offset-2 hover:underline">{u["original"]}</a>
 
           <form onSubmit={order} className="mt-6 rounded-2xl border border-border bg-background/60 p-5">
-            <h4 className="font-serif text-xl text-[color:var(--ink-forest)]">{u.orderTitle}</h4>
-            <p className="mt-1 text-sm text-muted-foreground">{u.orderLede}</p>
-            <p className={`${lab} mt-4`}>{u.qty} · {eur(PRINT_PRICE_PER_CARD_CENTS)} {u.perCard}</p>
+            <h4 className="font-serif text-xl text-[color:var(--ink-forest)]">{u["orderTitle"]}</h4>
+            <p className="mt-1 text-sm text-muted-foreground">{u["orderLede"]}</p>
+            <p className={`${lab} mt-4`}>{u["qty"]} · {eur(PRINT_PRICE_PER_CARD_CENTS)} {u["perCard"]}</p>
             <div className="mt-1.5 flex flex-wrap gap-2">
               {PRINT_PACKS.map((n) => (
                 <button key={n} type="button" aria-pressed={qty === n} onClick={() => setQty(n)}
@@ -246,7 +246,7 @@ export function InvitationEditor() {
               ))}
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              {([["pickup", Store, u.pickup, 0], ["post", Truck, u.post, DELIVERY_CENTS]] as const).map(([k, Icon, label, cost]) => (
+              {([["pickup", Store, u["pickup"], 0], ["post", Truck, u["post"], DELIVERY_CENTS]] as const).map(([k, Icon, label, cost]) => (
                 <button key={k} type="button" aria-pressed={delivery === k} onClick={() => setDelivery(k)}
                   className={`flex min-h-[48px] items-center justify-between gap-2 rounded-xl border px-4 text-sm ${delivery === k ? "border-[color:var(--color-terracotta)] bg-[color:var(--color-terracotta)]/10 font-semibold" : "border-border"}`}>
                   <span className="inline-flex items-center gap-2"><Icon className="h-4 w-4" /> {label}</span>
@@ -254,11 +254,11 @@ export function InvitationEditor() {
                 </button>
               ))}
             </div>
-            <label className="mt-4 block"><span className={lab}>{u.email}</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} /></label>
+            <label className="mt-4 block"><span className={lab}>{u["email"]}</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} /></label>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="font-serif text-2xl text-[color:var(--ink-forest)]">{u.total}: {eur(total)}</p>
+              <p className="font-serif text-2xl text-[color:var(--ink-forest)]">{u["total"]}: {eur(total)}</p>
               <button type="submit" disabled={!!busy} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[color:var(--surface-forest)] px-6 text-[12px] font-semibold uppercase tracking-widest text-[color:var(--color-cream)] hover:bg-[color:var(--color-terracotta)] disabled:opacity-60">
-                {busy === "order" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingBag className="h-4 w-4" />} {u.order}
+                {busy === "order" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingBag className="h-4 w-4" />} {u["order"]}
               </button>
             </div>
             {err && <p className="mt-2 text-sm text-destructive">{tx(err)}</p>}

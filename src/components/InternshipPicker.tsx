@@ -25,7 +25,7 @@ export function InternshipPicker() {
   function checkFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (f && f.size > CV_MAX_BYTES) {
-      setFileErr(c.tooBig);
+      setFileErr(c["tooBig"] ?? null);
       e.target.value = "";
     } else setFileErr(null);
   }
@@ -64,7 +64,7 @@ export function InternshipPicker() {
                 onClick={() => { setSel(i.id); setState("idle"); setTimeout(() => document.getElementById("stage-form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }}
                 className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[color:var(--surface-forest)] px-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[color:var(--color-cream)] hover:bg-[color:var(--color-terracotta)]"
               >
-                {c.apply}
+                {c["apply"]}
               </button>
             </div>
           </li>
@@ -73,20 +73,20 @@ export function InternshipPicker() {
 
       {current && (
         <form id="stage-form" onSubmit={submit} className="mt-8 scroll-mt-24 rounded-3xl border border-border bg-card p-6 shadow-sm md:p-8">
-          <h3 className="font-serif text-2xl text-[color:var(--ink-forest)]">{c.formTitle} — {tx(current.title[k])}</h3>
+          <h3 className="font-serif text-2xl text-[color:var(--ink-forest)]">{c["formTitle"]} — {tx(current.title[k])}</h3>
           {state === "sent" ? (
-            <p className="mt-4 rounded-2xl bg-[color:var(--color-sage)]/15 p-4 text-sm">{c.sent}</p>
+            <p className="mt-4 rounded-2xl bg-[color:var(--color-sage)]/15 p-4 text-sm">{c["sent"]}</p>
           ) : (
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label><span className={lab}>{c.name}</span><input name="name" required minLength={2} className={field} /></label>
-              <label><span className={lab}>{c.email}</span><input name="email" type="email" required className={field} /></label>
-              <label><span className={lab}>{c.phone}</span><input name="phone" type="tel" className={field} /></label>
-              <label><span className={lab}>{c.studies}</span><input name="studies" required className={field} /></label>
-              <label><span className={lab}>{c.school}</span><input name="school" required className={field} /></label>
-              <label><span className={lab}>{c.start}</span><input name="start" type="date" required className={field} /></label>
-              <label><span className={lab}>{c.duration}</span><input name="duration" required placeholder={c.durationPh} className={field} /></label>
+              <label><span className={lab}>{c["name"]}</span><input name="name" required minLength={2} className={field} /></label>
+              <label><span className={lab}>{c["email"]}</span><input name="email" type="email" required className={field} /></label>
+              <label><span className={lab}>{c["phone"]}</span><input name="phone" type="tel" className={field} /></label>
+              <label><span className={lab}>{c["studies"]}</span><input name="studies" required className={field} /></label>
+              <label><span className={lab}>{c["school"]}</span><input name="school" required className={field} /></label>
+              <label><span className={lab}>{c["start"]}</span><input name="start" type="date" required className={field} /></label>
+              <label><span className={lab}>{c["duration"]}</span><input name="duration" required placeholder={c["durationPh"]} className={field} /></label>
               <fieldset>
-                <legend className={lab}>{c.days}</legend>
+                <legend className={lab}>{c["days"]}</legend>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {INTERNSHIP_WEEKDAYS.map((d) => {
                     const on = days.includes(d);
@@ -99,9 +99,9 @@ export function InternshipPicker() {
                   })}
                 </div>
               </fieldset>
-              <label className="sm:col-span-2"><span className={lab}>{c.notes}</span><textarea name="notes" rows={3} maxLength={3000} className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-[color:var(--color-terracotta)]" /></label>
-              <label><span className={lab}><Upload className="mr-1 inline h-3.5 w-3.5" />{c.cv}</span><input name="cv" type="file" required accept=".pdf,.doc,.docx" onChange={checkFile} className="mt-1.5 block w-full text-sm" /></label>
-              <label><span className={lab}><Upload className="mr-1 inline h-3.5 w-3.5" />{c.letter}</span><input name="letter" type="file" accept=".pdf,.doc,.docx" onChange={checkFile} className="mt-1.5 block w-full text-sm" /></label>
+              <label className="sm:col-span-2"><span className={lab}>{c["notes"]}</span><textarea name="notes" rows={3} maxLength={3000} className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-[color:var(--color-terracotta)]" /></label>
+              <label><span className={lab}><Upload className="mr-1 inline h-3.5 w-3.5" />{c["cv"]}</span><input name="cv" type="file" required accept=".pdf,.doc,.docx" onChange={checkFile} className="mt-1.5 block w-full text-sm" /></label>
+              <label><span className={lab}><Upload className="mr-1 inline h-3.5 w-3.5" />{c["letter"]}</span><input name="letter" type="file" accept=".pdf,.doc,.docx" onChange={checkFile} className="mt-1.5 block w-full text-sm" /></label>
               {current.requirement && (
                 <label className="flex gap-3 rounded-2xl border border-border p-4 text-sm sm:col-span-2">
                   <input type="checkbox" name="requirementOk" value="yes" required className="mt-0.5 h-5 w-5" />
@@ -111,10 +111,10 @@ export function InternshipPicker() {
               <input type="text" name="website_hp" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
               <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
                 <button type="submit" disabled={state === "busy"} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[color:var(--surface-forest)] px-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--color-cream)] hover:bg-[color:var(--color-terracotta)] disabled:opacity-60">
-                  {state === "busy" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {c.send}
+                  {state === "busy" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {c["send"]}
                 </button>
                 {fileErr && <span className="text-sm text-destructive">{fileErr}</span>}
-                {state === "failed" && <span className="text-sm text-destructive">{c.failed}</span>}
+                {state === "failed" && <span className="text-sm text-destructive">{c["failed"]}</span>}
               </div>
             </div>
           )}
