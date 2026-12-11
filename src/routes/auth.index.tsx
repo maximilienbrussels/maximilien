@@ -511,13 +511,7 @@ function AuthPage() {
             {/* Eén uniforme rij ronde icoonknoppen — identiek aan het klantenportaal. */}
             <div className="mt-5 flex justify-center gap-4">
               {(
-                [
-                  { id: "google", label: "Google", Icon: GoogleIcon },
-                  { id: "github", label: "GitHub", Icon: GitHubIcon },
-                  { id: "mastodon", label: "Mastodon", Icon: MastodonIcon },
-                  { id: "bluesky", label: "Bluesky", Icon: BlueskyIcon },
-                  { id: "rout", label: "ROUT", Icon: RoutIcon },
-                ] as const
+                [{ id: "google", label: "Google", Icon: GoogleIcon }] as const
               ).map(({ id, label, Icon }) => (
                 <button
                   key={id}

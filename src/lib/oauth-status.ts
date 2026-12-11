@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import type { OAuthProvider } from "@/components/auth/oauth-providers";
 import { safeRedirectPath } from "@/lib/redirect";
+import { lovable } from "@/integrations/lovable/index";
 
 export type ProviderState = {
   id: OAuthProvider;
@@ -58,20 +59,33 @@ export function useConfiguredProviders(): {
   };
 }
 
-/** Start de echte serverflow (client secrets blijven op de server). */
+/** Starts a supported managed Cloud provider; legacy custom providers are disabled. */
 export function startOAuth(
   provider: OAuthProvider,
   next: string,
-  instance?: string,
-  options?: { link?: boolean },
+  _instance?: string,
+  _options?: { link?: boolean },
 ) {
-  const params = new URLSearchParams({
-    next: safeRedirectPath(next),
-  });
-  // Koppelmodus: hang de aanbieder aan het al aangemelde account.
-  if (options?.link) params.set("link", "1");
-  // Mastodon is federatief: het gekozen domein bepaalt waar we heen sturen.
-  if (instance) params.set("instance", instance);
-  // Eén gedeelde ingang; de server kiest de juiste aanbiederflow.
-  window.location.assign(`/api/auth/login/${provider}?${params.toString()}`);
+  const destination = safeRedirectPath(next);
+  if (provider === "google") {
+    void (async () => {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) throw result.error;
+      if (!result.redirected) window.location.assign(destination);
+    })().catch(() => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("error", "oauth_failed");
+      url.searchParams.set("provider", "google");
+      window.location.assign(url);
+    });
+    return;
+  }
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("error", "oauth_failed");
+  url.searchParams.set("reason", "provider-niet-ondersteund");
+  url.searchParams.set("provider", provider);
+  window.location.assign(url);
 }
