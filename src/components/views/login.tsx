@@ -13,7 +13,7 @@ import {
 import { startOAuth, useConfiguredProviders } from "@/lib/oauth-status";
 import { MastodonInstanceDialog } from "@/components/auth/MastodonInstanceDialog";
 import { BlueskyHandleDialog } from "@/components/auth/BlueskyHandleDialog";
-import { isPasskeySupported, passkeyErrorMessage } from "@/lib/auth/passkey";
+import { isPasskeySupported } from "@/lib/auth/passkey";
 import {
   Tooltip,
   TooltipContent,
@@ -37,10 +37,7 @@ import { toast } from "sonner";
 import { friendlyAuthError } from "@/lib/auth-errors";
 import { peekRedirect, safeRedirectPath, stashRedirect } from "@/lib/redirect";
 import { useAuth } from "@/lib/auth";
-import { startPasskeyLogin, finishPasskeyLogin } from "@/lib/webauthn.functions";
 import { getMfaStatus } from "@/lib/mfa.functions";
-import { useServerFn } from "@tanstack/react-start";
-import { requestMagicLink } from "@/lib/auth-email.functions";
 import { LoginCodeForm } from "@/components/LoginCodeForm";
 
 
@@ -194,7 +191,6 @@ export function LoginPage() {
   const copyLang: "nl" | "fr" | "en" =
     urlLang === "fr" ? "fr" : urlLang === "en" ? "en" : "nl";
   const c = LOGIN_COPY[copyLang] ?? LOGIN_COPY.nl;
-  const sendMagicLink = useServerFn(requestMagicLink);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState<null | "magic" | "passkey" | "password" | OAuthProvider>(
@@ -308,8 +304,13 @@ export function LoginPage() {
     setLoading("magic");
     try {
       stashRedirect(redirectTo);
-      // Onze eigen inloglink-mail (sjabloon 7) in de taal van de bezoeker.
-      await sendMagicLink({ data: { email, lang, next: redirectTo } });
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/inloglink?next=${encodeURIComponent(redirectTo)}`,
+        },
+      });
+      if (error) throw error;
       setMagicSent(true);
       toast.success(c.magicSentToast);
     } catch (err) {
@@ -338,37 +339,8 @@ export function LoginPage() {
 
 
 
-  async function handlePasskey() {
-    setLoading("passkey");
-    try {
-      if (!isPasskeySupported()) {
-        throw new Error(c.passkeyNotOnDevice);
-      }
-      const { startAuthentication } = await import("@simplewebauthn/browser");
-      const options = await startPasskeyLogin({ data: { email: email || undefined } });
-      let attResp;
-      try {
-        attResp = await startAuthentication({ optionsJSON: options });
-      } catch (err) {
-        // Prompt weggeklikt: rustig stoppen, geen foutmelding.
-        const message = passkeyErrorMessage(err);
-        if (!message) return;
-        throw new Error(c.passkeyNone);
-      }
-      const result = await finishPasskeyLogin({
-        data: { email: email || undefined, response: attResp },
-      });
-      toast.success(c.passkeyOk);
-      // Direct aanmelden: het handoff-token opent meteen de sessie.
-      const next = redirectTo || "/account";
-      await supabase.auth.setSession(result.token);
-      window.location.assign(next);
-    } catch (err) {
-      const message = passkeyErrorMessage(err);
-      if (message) toast.error(friendlyAuthError(message));
-    } finally {
-      setLoading(null);
-    }
+  function handlePasskey() {
+    toast.info("Passkeys worden na de accountmigratie opnieuw ingeschakeld. Gebruik je e-mailadres of wachtwoord.");
   }
 
   async function handlePassword(e: React.FormEvent) {

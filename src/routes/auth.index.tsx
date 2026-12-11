@@ -16,20 +16,14 @@ import { stashRedirect } from "@/lib/redirect";
 
 import { MLogo } from "@/components/MLogo";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  requestTeamLoginCode,
-  requestTeamPasswordReset,
-  setBrevoKeyForSession,
-} from "@/lib/auth-email.functions";
-import { requestActivationCode, activateAccount } from "@/lib/activation.functions";
-import { startPasskeyLogin, finishPasskeyLogin } from "@/lib/webauthn.functions";
+import { setBrevoKeyForSession } from "@/lib/auth-email.functions";
 import { LoginCodeForm } from "@/components/LoginCodeForm";
 import { DevSecretsModal } from "@/components/DevSecretsModal";
 import { diagnoseBrevo } from "@/lib/brevo-diagnostics.functions";
 import { checkPortalAccess } from "@/lib/portal-access.functions";
 import { getPublicUrl } from "@/lib/urls";
 import { resolveAppMode, postLoginPathFor } from "@/lib/app-mode";
-import { isPasskeySupported, passkeyErrorMessage } from "@/lib/auth/passkey";
+import { isPasskeySupported } from "@/lib/auth/passkey";
 import { deliveryReasonMessage } from "@/lib/auth-errors";
 import { allowAutoRedirect, portalLoginDestination, resetAutoRedirectGuard, singleFlight } from "@/lib/portal-login";
 
@@ -129,11 +123,7 @@ function AuthPage() {
   const [brevoKey, setBrevoKey] = useState("");
   const [canDiagnose, setCanDiagnose] = useState(false);
   const [diag, setDiag] = useState<BrevoDiagnosis | null>(null);
-  const loginCode = useServerFn(requestTeamLoginCode);
   const saveBrevoKey = useServerFn(setBrevoKeyForSession);
-  const teamReset = useServerFn(requestTeamPasswordReset);
-  const askActivation = useServerFn(requestActivationCode);
-  const finishActivation = useServerFn(activateAccount);
   const runDiagnose = useServerFn(diagnoseBrevo);
   const checkAccess = useServerFn(checkPortalAccess);
 
@@ -185,20 +175,7 @@ function AuthPage() {
     if (!parsed.success) return toast.error(parsed.error.issues[0].message);
     setBusy(true);
     try {
-      const res = await askActivation({ data: { email: parsed.data, lang: "nl", next: postLoginPath } });
-      setActivationStep(2);
-      setActivationHint(res.devCode ?? null);
-      setCanDiagnose(Boolean(res.canDiagnose) && !res.delivered);
-
-      if (res.delivered) toast.success("Activatiecode verstuurd naar je werkmailbox.");
-      else if (res.devCode) toast.info(`Mailen lukte niet — je code is ${res.devCode}`);
-      else toast.error(deliveryReasonMessage(res.reason ?? null), { duration: 10000 });
-    } catch (err) {
-      toast.error(
-        err instanceof Error && err.message
-          ? err.message
-          : "Geen toegang. Vraag een beheerder om een uitnodiging.",
-      );
+      toast.error("Accountactivatie wordt na de migratie van medewerkersuitnodigingen opnieuw ingeschakeld. Vraag een beheerder om een Cloud-uitnodiging.");
     } finally {
       setBusy(false);
     }
@@ -210,24 +187,7 @@ function AuthPage() {
     if (newPassword.length < 8) return toast.error("Kies een wachtwoord van minstens 8 tekens.");
     setBusy(true);
     try {
-      const res = await finishActivation({
-        data: {
-          email: email.trim().toLowerCase(),
-          code: activationCode,
-          password: newPassword,
-          next: postLoginPath,
-        },
-      });
-      toast.success("Account geactiveerd. Je wordt aangemeld.");
-      if (res.url) {
-        window.location.replace(res.url);
-        return;
-      }
-      setMode("signIn");
-      setActivationStep(1);
-      setPassword(newPassword);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Activatie mislukt.");
+      toast.error("Deze oude activatiecode kan geen Cloud-account aanmaken. Vraag een nieuwe uitnodiging aan een beheerder.");
     } finally {
       setBusy(false);
     }
@@ -318,19 +278,18 @@ function AuthPage() {
     if (!parsed.success) return toast.error(parsed.error.issues[0].message);
     setBusy(true);
     try {
-      const res = await loginCode({ data: { email: parsed.data, lang: "nl", next: postLoginPath } });
+      const { error } = await supabase.auth.signInWithOtp({
+        email: parsed.data,
+        options: {
+          emailRedirectTo: `${window.location.origin}/inloglink?next=${encodeURIComponent(postLoginPath)}`,
+        },
+      });
+      if (error) throw error;
       setMagicSent(true);
-      setDevCode(res.devCode ?? null);
-      setDevUrl(res.devUrl ?? null);
-      setCanDiagnose(Boolean(res.canDiagnose) && !res.delivered);
-      if (res.delivered) {
-        toast.success("Inlogcode verstuurd naar je werkmailbox.");
-      } else if (res.devCode) {
-        toast.info(`Mailen lukte niet — je inlogcode is ${res.devCode}`, { duration: 30000 });
-      } else {
-        toast.error(deliveryReasonMessage(res.reason ?? null), { duration: 10000 });
-      }
-      if (!res.delivered && res.preview) setBrevoPrompt(true);
+      setDevCode(null);
+      setDevUrl(null);
+      setCanDiagnose(false);
+      toast.success("Inlogcode verstuurd naar je werkmailbox.");
 
     } catch (error) {
       console.error("[auth] inlogcode aanvragen mislukt", error);
@@ -366,32 +325,9 @@ function AuthPage() {
     }
   }
 
-  /** Aanmelden met Face ID / vingerafdruk (WebAuthn). */
-  async function signInWithPasskey() {
-    setBusy(true);
-    try {
-      if (!isPasskeySupported()) {
-        throw new Error(
-          "Passkeys worden niet ondersteund op dit apparaat/browser (HTTPS vereist).",
-        );
-      }
-      const { startAuthentication } = await import("@simplewebauthn/browser");
-      const options = await startPasskeyLogin({ data: { email: email || undefined } });
-      const response = await startAuthentication({ optionsJSON: options });
-      const result = await finishPasskeyLogin({
-        data: { email: email || undefined, response },
-      });
-      await supabase.auth.setSession(result.token);
-      toast.success("Passkey bevestigd — je bent aangemeld.");
-      window.location.assign(postLoginPath);
-    } catch (err) {
-      // Annuleren (NotAllowedError) reset enkel de knop; echte fouten krijgen
-      // een begrijpelijke melding (bv. SecurityError → HTTPS vereist).
-      const message = passkeyErrorMessage(err);
-      if (message) toast.error(message);
-    } finally {
-      setBusy(false);
-    }
+  /** Legacy passkeys cannot issue a Cloud session. */
+  function signInWithPasskey() {
+    toast.info("Passkeys worden na de accountmigratie opnieuw ingeschakeld. Gebruik je e-mailadres of wachtwoord.");
   }
 
   async function sendReset(e: React.FormEvent) {
@@ -400,7 +336,10 @@ function AuthPage() {
     if (!parsed.success) return toast.error(parsed.error.issues[0].message);
     setBusy(true);
     try {
-      await teamReset({ data: { email: parsed.data, lang: "nl" } });
+      const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
+        redirectTo: `${window.location.origin}/bevestigen?type=recovery&next=${encodeURIComponent("/auth/reset-password")}`,
+      });
+      if (error) throw error;
       setResetSent(true);
     } catch {
       toast.error("Versturen mislukt. Probeer later opnieuw.");
