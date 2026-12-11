@@ -1,5 +1,7 @@
 # Migration roadmap
 
+- [ ] Complete the full 1:1 source audit across public, admin, field, auth, database and integrations.
+- [ ] Resolve confirmed security and code-quality gaps in priority order, verifying each step.
 - [x] Clone and inspect the GitHub source without executing it.
 - [x] Record detected capabilities in the migration ledger.
 - [x] Enable Lovable Cloud and preserve generated integration files.
