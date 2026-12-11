@@ -14,7 +14,7 @@ export function AudioGuideButton({ slug, lang }: { slug: string; lang: string })
   const [playing, setPlaying] = useState(false);
   useEffect(() => () => ref.current?.pause(), [url]);
   if (!url) return null;
-  const [play, pause] = LABEL[lang] ?? LABEL.nl!;
+  const [play, pause] = LABEL[lang] ?? LABEL["nl"]!;
   const toggle = () => {
     if (!ref.current) {
       ref.current = new Audio(url);

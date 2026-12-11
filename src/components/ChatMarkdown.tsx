@@ -41,7 +41,9 @@ export function ChatMarkdown({ children }: { children: string }) {
           p: ({ children }) => <p>{children}</p>,
           ul: ({ children }) => <ul className="space-y-1">{children}</ul>,
           ol: ({ children }) => <ol className="space-y-1">{children}</ol>,
-          a: ({ href, children }) => <ChatLink href={href}>{children}</ChatLink>,
+          a: ({ href, children }) => (
+            <ChatLink {...(href !== undefined ? { href } : {})}>{children}</ChatLink>
+          ),
         }}
       >
         {children}

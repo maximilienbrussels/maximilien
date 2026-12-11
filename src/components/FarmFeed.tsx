@@ -82,7 +82,12 @@ export function FarmFeed() {
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {posts.slice(0, 3).map((post) => (
-                <BlueskyPostCard key={post.uri} post={post} avatar={profile?.avatar} compact />
+                <BlueskyPostCard
+                  key={post.uri}
+                  post={post}
+                  {...(profile?.avatar !== undefined ? { avatar: profile.avatar } : {})}
+                  compact
+                />
               ))}
             </div>
           )}

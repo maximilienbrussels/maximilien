@@ -369,7 +369,7 @@ function BirthdayDialog({ pkg, onClose }: { pkg: BirthdayPackage | null; onClose
   if (pkg && openedFor !== pkg.slug) {
     setOpenedFor(pkg.slug);
     setStep(1);
-    setSlot(pkg.slots[0]);
+    setSlot(pkg.slots[0] ?? "");
     setSent(false);
     setFailed(false);
     setDate(undefined);
@@ -475,7 +475,9 @@ function BirthdayDialog({ pkg, onClose }: { pkg: BirthdayPackage | null; onClose
                         className="mt-2 rounded-xl border border-border"
                       />
                       <p className="mt-2 text-xs text-muted-foreground">
-                        {date ? c.weekdayHint(c.weekdays[pkg.weekday]) : c.chooseDate}
+                        {date && c.weekdays[pkg.weekday] !== undefined
+                          ? c.weekdayHint(c.weekdays[pkg.weekday])
+                          : c.chooseDate}
                       </p>
                       {date && (
                         <p className="mt-3 rounded-xl bg-[color:var(--surface-page)] p-3 text-xs leading-relaxed text-foreground/90">

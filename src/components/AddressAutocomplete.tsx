@@ -80,7 +80,8 @@ export function AddressAutocomplete({
     } else if (e.key === "Enter") {
       if (activeIndex >= 0 && activeIndex < suggestions.length) {
         e.preventDefault();
-        pick(suggestions[activeIndex]);
+        const suggestion = suggestions[activeIndex];
+        if (suggestion !== undefined) pick(suggestion);
       }
     } else if (e.key === "Escape") {
       setOpen(false);

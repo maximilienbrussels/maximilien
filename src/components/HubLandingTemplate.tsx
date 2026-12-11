@@ -200,7 +200,7 @@ export function HubLandingTemplate({
         {entry.contact && (
           <PageContactForm
             context={entry.title}
-            inbox={inbox}
+            {...(inbox !== undefined ? { inbox } : {})}
             title={entry.contact.title}
             intro={entry.contact.intro}
           />

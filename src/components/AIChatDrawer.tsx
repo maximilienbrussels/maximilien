@@ -760,7 +760,7 @@ export function AIChatDrawer(props: Props = {}) {
           condition?: Record<string, string>;
         };
         if (typeof w.temperature !== "number") return;
-        const condition = w.condition?.[lang] ?? w.condition?.nl ?? "";
+        const condition = w.condition?.[lang] ?? w.condition?.["nl"] ?? "";
         setMessages((prev) =>
           prev.length === 1 && prev[0]?.role === "assistant"
             ? [{ role: "assistant", content: buildGreeting(lang, { temperature: w.temperature!, condition }) }]
