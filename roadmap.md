@@ -20,3 +20,5 @@
 - [ ] Verify representative account, admin, CRUD, payment and retained-provider flows.
 - [ ] Rebuild MFA and passkeys for Cloud; legacy custom-token versions are disabled.
 - [ ] Hand off missing application/user record exports and retained-provider credentials.
+
+- [ ] Inloggen herstellen: originele 6 aanmeldopties terug + Google 404 oplossen (wacht op keuze gebruiker)
