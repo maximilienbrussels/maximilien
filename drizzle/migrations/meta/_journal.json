@@ -15,6 +15,13 @@
       "when": 1796984915724,
       "tag": "0001_import_cloud_identity_and_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796985704406,
+      "tag": "0002_scope_selected_public_and_role_reads",
+      "breakpoints": true
     }
   ]
 }
