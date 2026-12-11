@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "url": "https://maximilien-media.s3.fr-par.scw.cloud/app-assets/audiogids/schapen-fr.mp3",
+  "storage": "scaleway",
+  "key": "app-assets/audiogids/schapen-fr.mp3",
+  "original_filename": "audiogids-schapen-fr.mp3",
+  "size": 137969,
+  "content_type": "audio/mpeg"
+}
