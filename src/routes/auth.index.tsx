@@ -187,7 +187,10 @@ function AuthPage() {
   /** Stap 2: code controleren, wachtwoord instellen en meteen aanmelden. */
   async function completeActivation(e: React.FormEvent) {
     e.preventDefault();
-    if (newPassword.length < 8) return toast.error("Kies een wachtwoord van minstens 8 tekens.");
+    if (newPassword.length < 8) {
+      toast.error("Kies een wachtwoord van minstens 8 tekens.");
+      return;
+    }
     setBusy(true);
     try {
       toast.error("Deze oude activatiecode kan geen Cloud-account aanmaken. Vraag een nieuwe uitnodiging aan een beheerder.");
@@ -315,7 +318,10 @@ function AuthPage() {
   /** Tijdelijke Brevo-sleutel bewaren en meteen opnieuw proberen te mailen. */
   async function submitBrevoKey(e: React.FormEvent) {
     e.preventDefault();
-    if (brevoKey.trim().length < 10) return toast.error("Plak een volledige Brevo API-sleutel.");
+    if (brevoKey.trim().length < 10) {
+      toast.error("Plak een volledige Brevo API-sleutel.");
+      return;
+    }
     setBusy(true);
     try {
       await saveBrevoKey({ data: { key: brevoKey.trim() } });

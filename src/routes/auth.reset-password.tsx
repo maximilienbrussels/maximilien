@@ -77,7 +77,10 @@ function PortalPasswordPage() {
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Wachtwoord succesvol gewijzigd!");
     navigate({ to: postLoginPath, replace: true });
   }

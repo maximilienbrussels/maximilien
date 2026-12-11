@@ -3,8 +3,8 @@ import { normalizePublicImageUrl } from "@/lib/s3.server";
 
 describe("normalizePublicImageUrl", () => {
   beforeEach(() => {
-    delete process.env.S3_ACCESS_KEY;
-    delete process.env.S3_SECRET_KEY;
+    delete process.env["S3_ACCESS_KEY"];
+    delete process.env["S3_SECRET_KEY"];
   });
 
   it("works without upload keys so public photos still show", () => {

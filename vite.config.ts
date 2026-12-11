@@ -57,7 +57,7 @@ const fieldPwa = isFieldBuild
         workbox: {
           // Alleen wat de veld-app nodig heeft; zware marketingbeelden blijven eruit.
           globPatterns: ["**/*.{js,css,woff2}", "icons/*.png"],
-          navigateFallback: undefined,
+          navigateFallback: null,
           navigateFallbackDenylist: [/^\/~oauth/, /^\/api\//, /^\/auth(?:\/|$)/],
           cleanupOutdatedCaches: true,
           clientsClaim: true,

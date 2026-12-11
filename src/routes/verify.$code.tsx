@@ -135,5 +135,5 @@ function isHonours(score: string | null | undefined) {
   const [got, total] = String(score ?? "")
     .split("/")
     .map((x) => parseInt(x, 10));
-  return Number.isFinite(got) && Number.isFinite(total) && total > 0 && got === total;
+  return Number.isFinite(got) && Number.isFinite(total) && total !== undefined && total > 0 && got === total;
 }

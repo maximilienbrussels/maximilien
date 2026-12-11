@@ -239,7 +239,7 @@ function VerifieerPage() {
                   <button
                     key={prefix}
                     type="button"
-                    onClick={() => setValue(query.replace(parsedPrefix, prefix))}
+                    onClick={() => setValue(query.replace(parsedPrefix ?? "", prefix))}
                     className="rounded-full border border-border bg-background px-3 py-1 text-xs font-mono uppercase tracking-widest hover:border-[color:var(--color-terracotta)]"
                   >
                     {prefix}
@@ -268,5 +268,5 @@ function isHonours(score: string | null | undefined) {
   const [got, total] = String(score ?? "")
     .split("/")
     .map((x) => parseInt(x, 10));
-  return Number.isFinite(got) && Number.isFinite(total) && total > 0 && got === total;
+  return Number.isFinite(got) && Number.isFinite(total) && total !== undefined && total > 0 && got === total;
 }

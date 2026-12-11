@@ -25,11 +25,11 @@ describe("defensive Wallet signing", () => {
     const creds = { issuerId: "3388000000023193763", clientEmail: "test@example.org", privateKey };
     const member = await createMemberSaveUrl({ memberId: "member-123", memberName: "Élodie 🐐", hooiBalance: 42, locale: "fr" }, creds);
     const verified = await jwtVerify(member.split("/save/")[1] ?? "", publicKey, { audience: "google" });
-    const payload = verified.payload.payload as { loyaltyObjects: { accountName: string }[] };
+    const payload = verified.payload["payload"] as { loyaltyObjects: { accountName: string }[] };
     expect(payload.loyaltyObjects[0]?.accountName).toBe("Élodie 🐐");
     expect(payload).not.toHaveProperty("loyaltyClasses");
     const ticket = await createSaveUrl({ ticketId: "ticket-123", participantName: "Élodie", eventTitle: "Tour", eventDate: "2026-11-09", passType: "ticket", locale: "fr" }, creds);
-    const generic = (await jwtVerify(ticket.split("/save/")[1] ?? "", publicKey)).payload.payload;
+    const generic = (await jwtVerify(ticket.split("/save/")[1] ?? "", publicKey)).payload["payload"];
     expect(generic).not.toHaveProperty("genericClasses");
     expect((generic as { eventTicketObjects: { classId: string }[] }).eventTicketObjects[0]?.classId).toBe("3388000000023193763.maximilien_event_v1");
     expect(generic).not.toHaveProperty("loyaltyObjects");
