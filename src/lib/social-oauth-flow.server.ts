@@ -156,50 +156,22 @@ export async function completeIdentityLink(
 
 /** Werkt de gebruiker bij, zet de sessiecookie en stuurt door. */
 export async function completeSocialLogin(
-  request: Request,
-  provider: SocialProvider,
-  profile: SocialProfile,
-  next: string,
+  _request: Request,
+  _provider: SocialProvider,
+  _profile: SocialProfile,
+  _next: string,
 ): Promise<Response> {
-  const { user, role } = await upsertSocialUser(profile, provider);
-  return issueSessionRedirect(request, user, role, next, OAUTH_STATE_COOKIE);
+  return new Response("Deze aanmeldingsroute is vervangen. Gebruik de aanmeldpagina.", {
+    status: 410,
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+  });
 }
 
 /** Ondertekent de sessie, zet de cookie en stuurt door (gedeeld door alle aanbieders). */
-export async function issueSessionRedirect(
-  request: Request,
-  user: import("./local-auth.server").AppUser,
-  role: string,
-  next: string,
-  clearCookie: string,
-): Promise<Response> {
-  const origin = siteOrigin(request);
-  const effectiveRole = await resolveRole(user.email, role);
-
-  const auth = await import("./local-auth.server");
-  const sessionToken = await auth.signSession(user);
-  const handoff = await auth.mintToken({
-    kind: "magic",
-    email: user.email,
-    ttlSeconds: 300,
-    userId: user.id,
+export async function issueSessionRedirect(): Promise<Response> {
+  return new Response("Deze aanmeldingsroute is vervangen. Gebruik de aanmeldpagina.", {
+    status: 410,
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });
-
-  const landing = oauthLandingPath(next && isSafePath(next) ? next : null, effectiveRole, origin);
-  const destination = handoff
-    ? new URL(
-        `/inloglink?token=${encodeURIComponent(handoff)}&next=${encodeURIComponent(landing)}`,
-        origin,
-      )
-    : new URL(landing, origin);
-
-  const secure = origin.startsWith("https://");
-  const headers = new Headers({ Location: destination.toString(), "Cache-Control": "no-store" });
-  headers.append(
-    "Set-Cookie",
-    cookieHeader(SESSION_COOKIE, sessionToken, { maxAge: 30 * 24 * 3600, secure }),
-  );
-  headers.append("Set-Cookie", cookieHeader(clearCookie, "", { maxAge: 0, secure }));
-  return new Response(null, { status: 302, headers });
 }
 
