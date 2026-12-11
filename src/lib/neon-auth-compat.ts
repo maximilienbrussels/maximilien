@@ -60,7 +60,7 @@ export const neonAuthCompat = {
   signOut: (_options?: any) => result(async () => { await logoutOwnSession(); emit("SIGNED_OUT", null); return { user: null }; }),
   onAuthStateChange: (callback: (event: any, session: any) => void) => {
     listeners.add(callback);
-    return { data: { subscription: { unsubscribe: () => listeners.delete(callback) } } };
+    return { data: { subscription: { unsubscribe: () => { listeners.delete(callback); } } } };
   },
 };
 

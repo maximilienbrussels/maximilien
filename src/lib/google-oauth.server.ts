@@ -14,7 +14,7 @@ import {
  * het bijwerken/aanmaken van de gebruiker in Neon Postgres (`public.app_users`).
  * Nooit importeren vanuit browsercode: hier staan client secrets.
  */
-import { decodeJwt } from "jose";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 import { db, hasDatabase } from "./neon.server";
 import { ensureAuthSchema, normalizeEmail, type AppUser } from "./local-auth.server";
 import { PUBLIC_AUTH_ORIGIN, requestSiteOrigin } from "./oauth-urls";
@@ -183,15 +183,14 @@ export async function exchangeCodeForProfile(
     throw new Error("Google gaf een onverwacht antwoord.");
   }
 
-  let claims: Record<string, unknown> | null = null;
-  if (payload.id_token) {
-    claims = decodeJwt(payload.id_token) as Record<string, unknown>;
-  } else if (payload.access_token) {
-    const info = await fetch(GOOGLE_USERINFO_ENDPOINT, {
-      headers: { Authorization: `Bearer ${payload.access_token}` },
-    });
-    if (info.ok) claims = (await info.json()) as Record<string, unknown>;
-  }
+  if (!payload.id_token) throw new Error("Google gaf geen identiteitsbewijs terug.");
+  const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
+  const { payload: verified } = await jwtVerify(payload.id_token, keys, {
+    issuer: ["https://accounts.google.com", "accounts.google.com"], audience: creds.clientId, algorithms: ["RS256"],
+  });
+  const expectedNonce = new URL(request.url).searchParams.get("state")?.split(".")[0];
+  if (!expectedNonce || verified["nonce"] !== expectedNonce || verified["email_verified"] !== true || !verified.sub) throw new Error("Google kon de identiteit niet bevestigen.");
+  const claims = verified as Record<string, unknown>;
 
   const email = typeof claims?.["email"] === "string" ? (claims["email"] as string) : "";
   if (!email) throw new Error("Google gaf geen e-mailadres terug.");
@@ -202,7 +201,7 @@ export async function exchangeCodeForProfile(
       (typeof claims?.["name"] === "string" ? (claims["name"] as string) : null) ??
       (typeof claims?.["given_name"] === "string" ? (claims["given_name"] as string) : null),
     picture: typeof claims?.["picture"] === "string" ? (claims["picture"] as string) : null,
-    emailVerified: claims?.["email_verified"] !== false,
+    emailVerified: claims?.["email_verified"] === true,
     subject: typeof claims?.["sub"] === "string" ? (claims["sub"] as string) : null,
     tokens: {
       accessToken: payload.access_token ?? null,
@@ -255,6 +254,7 @@ function toUser(row: Row): AppUser {
 export async function upsertGoogleUser(
   profile: GoogleProfile,
 ): Promise<{ user: AppUser; role: string; created: boolean }> {
+  if (!profile.subject || profile.emailVerified !== true) throw new Error("Google gaf geen bevestigd account terug.");
   if (!hasDatabase() || !(await ensureRoleColumn())) {
     throw new Error("De gebruikersdatabank is tijdelijk niet bereikbaar.");
   }
