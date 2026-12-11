@@ -313,11 +313,14 @@ function AuthPage() {
       setBrevoKey("");
       setBrevoPrompt(false);
       toast.success("Sleutel bewaard voor deze sessie. We proberen opnieuw te mailen.");
-      const res = await loginCode({ data: { email, lang: "nl" } });
-      setDevCode(res.devCode ?? null);
-      setDevUrl(res.devUrl ?? null);
-      if (res.delivered) toast.success("Mail verstuurd via Brevo.");
-      else toast.error("Brevo weigerde de sleutel. Gebruik de code op het scherm.");
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/inloglink?next=${encodeURIComponent(postLoginPath)}`,
+        },
+      });
+      if (error) throw error;
+      toast.success("Inlogcode aangevraagd. Check je mailbox.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sleutel bewaren mislukt.");
     } finally {
