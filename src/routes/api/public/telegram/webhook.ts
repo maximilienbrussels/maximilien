@@ -40,7 +40,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
 
         const start = msg.text?.match(/^\/start\s+([a-f0-9]{36})$/);
         if (start) {
-          const hash = await mfa.hashCode(start[1]);
+          const hash = await mfa.hashCode(start[1]!);
           const rows = (await db()`
             update public.app_mfa_codes set tg_chat_id = ${chatId}
              where kind = 'telegram' and status = 'pending' and code_hash = ${hash} and expires_at > now()
@@ -83,7 +83,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
           }[];
           const row = rows[0];
           let ok = Boolean(row && phone);
-          if (ok && row.purpose === "login" && row.known_phone && row.known_phone !== phone) ok = false;
+          if (row && row.purpose === "login" && row.known_phone && row.known_phone !== phone) ok = false;
           if (ok && row && phone) {
             await db()`
               update public.app_mfa_codes set status = 'approved', phone = ${phone},

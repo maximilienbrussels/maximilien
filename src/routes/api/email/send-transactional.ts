@@ -69,7 +69,9 @@ export const Route = createFileRoute("/api/email/send-transactional")({
           to,
           paymentId: paymentId ?? null,
           ...(customerAddress ? { customerAddress } : {}),
-          input,
+          input: Object.fromEntries(
+            Object.entries(input).filter(([, value]) => value !== undefined),
+          ) as Parameters<typeof sendTransactionalEmail>[0]["input"],
         });
 
         return new Response(JSON.stringify(result), {

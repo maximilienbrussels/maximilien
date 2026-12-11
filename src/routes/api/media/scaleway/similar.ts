@@ -30,7 +30,9 @@ export const Route = createFileRoute("/api/media/scaleway/similar")({
         }
         try {
           const { findSimilarMedia } = await import("@/lib/scaleway-media.server");
-          const result = await findSimilarMedia(parsed.data);
+          const result = await findSimilarMedia(Object.fromEntries(
+            Object.entries(parsed.data).filter(([, value]) => value !== undefined),
+          ) as Parameters<typeof findSimilarMedia>[0]);
           return Response.json(result, { headers: { "Cache-Control": "no-store" } });
         } catch (error) {
           const message = error instanceof Error ? error.message : "Onbekende fout";

@@ -95,7 +95,7 @@ function resolve(langParam: string, splat: string | undefined): Resolved {
   }
   const key = parts[0] ? slugToKey(langParam, parts[0]) : "home";
   if (!key || parts.length > 2) throw notFound();
-  return { lang: langParam, key, sub: parts[1] };
+  return { lang: langParam, key, ...(parts[1] !== undefined ? { sub: parts[1] } : {}) };
 }
 
 export const Route = createFileRoute("/$lang/$")({
@@ -287,10 +287,20 @@ function LocalizedPage() {
 
   const blocked = (data as { blocked?: "maintenance" | "hidden"; notice?: string }).blocked;
   if (blocked === "maintenance") {
-    return <MaintenanceScreen lang={data.lang} message={(data as { notice?: string }).notice} />;
+    return <MaintenanceScreen
+      lang={data.lang}
+      {...((data as { notice?: string }).notice !== undefined
+        ? { message: (data as { notice?: string }).notice }
+        : {})}
+    />;
   }
   if (blocked === "hidden") {
-    return <PageUnavailable lang={data.lang} notice={(data as { notice?: string }).notice} />;
+    return <PageUnavailable
+      lang={data.lang}
+      {...((data as { notice?: string }).notice !== undefined
+        ? { notice: (data as { notice?: string }).notice }
+        : {})}
+    />;
   }
 
   const node = (() => {

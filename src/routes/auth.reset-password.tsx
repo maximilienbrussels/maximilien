@@ -70,7 +70,10 @@ function PortalPasswordPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const parsed = schema.safeParse({ password, confirm });
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Ongeldige invoer.");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
     setBusy(false);

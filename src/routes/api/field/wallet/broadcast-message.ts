@@ -31,8 +31,8 @@ export const Route = createFileRoute("/api/field/wallet/broadcast-message")({
             if (!objectId.startsWith(`${client.issuerId}.event_`)) throw new Error("wrong_issuer");
             const path = `eventTicketObject/${encodeURIComponent(objectId)}`;
             const pass = await client.request(path);
-            if (pass.state !== "ACTIVE" || pass.classId !== `${client.issuerId}.${EVENT_CLASS_SUFFIX}`) throw new Error("ineligible_pass");
-            const messages = Array.isArray(pass.messages) ? pass.messages : [];
+            if (pass["state"] !== "ACTIVE" || pass["classId"] !== `${client.issuerId}.${EVENT_CLASS_SUFFIX}`) throw new Error("ineligible_pass");
+            const messages = Array.isArray(pass["messages"]) ? pass["messages"] : [];
             if (messages.some((m: unknown) => typeof m === "object" && m && "id" in m && m.id === input.messageId)) return { objectId, delivered: true };
             await client.request(`${path}/addMessage`, "POST", { message: walletMessage(input.messageId, input.header, input.body, input.notify) });
             return { objectId, delivered: true };

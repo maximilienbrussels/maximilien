@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/transcribe")({
           return new Response("Te veel spraakopnames. Probeer straks opnieuw.", { status: 429 });
         }
 
-        const key = process.env.LOVABLE_API_KEY;
+        const key = process.env["LOVABLE_API_KEY"];
         if (!key) return new Response("Missing LOVABLE_API_KEY", { status: 500 });
 
         const inbound = await request.formData();

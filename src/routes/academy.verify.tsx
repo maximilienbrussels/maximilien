@@ -18,7 +18,7 @@ import { pathFor } from "@/lib/routes-i18n";
  */
 export const Route = createFileRoute("/academy/verify")({
   validateSearch: (search: Record<string, unknown>) => ({
-    code: typeof search.code === "string" ? search.code : "",
+    code: typeof search["code"] === "string" ? search["code"] : "",
   }),
   head: () => ({
     meta: [

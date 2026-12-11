@@ -107,7 +107,7 @@ export const Route = createFileRoute("/sitemap.xml")({
               loc: pathFor(key, lang),
               alts,
               priority: key === "home" ? "1.0" : "0.8",
-              lastmod: dbLastmod.get(key),
+              ...(dbLastmod.get(key) !== undefined ? { lastmod: dbLastmod.get(key)! } : {}),
             });
           }
         }
@@ -145,7 +145,7 @@ export const Route = createFileRoute("/sitemap.xml")({
               loc: pathFor("news", lang, item.slug[lang]),
               alts,
               priority: "0.6",
-               lastmod: Number.isNaN(Date.parse(item.date)) ? undefined : item.date,
+              ...(!Number.isNaN(Date.parse(item.date)) ? { lastmod: item.date } : {}),
             });
           }
         }

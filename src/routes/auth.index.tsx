@@ -172,7 +172,10 @@ function AuthPage() {
   async function startActivation(e: React.FormEvent) {
     e.preventDefault();
     const parsed = emailOnly.safeParse(email);
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Ongeldige invoer.");
+      return;
+    }
     setBusy(true);
     try {
       toast.error("Accountactivatie wordt na de migratie van medewerkersuitnodigingen opnieuw ingeschakeld. Vraag een beheerder om een Cloud-uitnodiging.");
@@ -242,7 +245,10 @@ function AuthPage() {
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
     const parsed = credentials.safeParse({ email, password });
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Ongeldige invoer.");
+      return;
+    }
     setBusy(true);
     try {
       const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -275,7 +281,10 @@ function AuthPage() {
   async function sendMagic(e: React.FormEvent) {
     e.preventDefault();
     const parsed = emailOnly.safeParse(email);
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Ongeldige invoer.");
+      return;
+    }
     setBusy(true);
     try {
       const { error } = await supabase.auth.signInWithOtp({
@@ -336,7 +345,10 @@ function AuthPage() {
   async function sendReset(e: React.FormEvent) {
     e.preventDefault();
     const parsed = emailOnly.safeParse(email);
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Ongeldige invoer.");
+      return;
+    }
     setBusy(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
@@ -520,14 +532,6 @@ function AuthPage() {
                   title={`Inloggen met ${label}`}
                   disabled={busy}
                   onClick={() => {
-                    if (id === "mastodon") {
-                      setMastodonOpen(true);
-                      return;
-                    }
-                    if (id === "bluesky") {
-                      setBlueskyOpen(true);
-                      return;
-                    }
                     stashRedirect(postLoginPath);
                     startOAuth(id, postLoginPath);
                   }}

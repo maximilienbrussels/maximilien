@@ -39,7 +39,17 @@ export const Route = createFileRoute("/api/contact")({
         const { processContactEmail } = await import("@/lib/contact-email.server");
         let result;
         try {
-          result = await processContactEmail(parsed.data);
+          result = await processContactEmail({
+          onderwerp: parsed.data.onderwerp,
+          naam: parsed.data.naam,
+          email: parsed.data.email,
+          bericht: parsed.data.bericht,
+          ...(parsed.data.inbox !== undefined ? { inbox: parsed.data.inbox } : {}),
+          ...(parsed.data.telefoon !== undefined ? { telefoon: parsed.data.telefoon } : {}),
+          ...(parsed.data.organisatie !== undefined ? { organisatie: parsed.data.organisatie } : {}),
+          ...(parsed.data.pagina !== undefined ? { pagina: parsed.data.pagina } : {}),
+          ...(parsed.data.lang !== undefined ? { lang: parsed.data.lang } : {}),
+        });
         } catch (error) {
           const detail = error instanceof Error ? error.message : String(error);
           console.error("[contact] onverwachte fout:", detail);

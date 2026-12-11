@@ -71,9 +71,9 @@ export const Route = createFileRoute("/api/admin/co-pilot")({
         const messages: InMsg[] = rawMessages.slice(-20).map((m) => ({
           role: m.role === "assistant" ? "assistant" : "user",
           content: String(m.content ?? "").slice(0, 4_000),
-          imageUrls: Array.isArray(m.imageUrls)
-            ? m.imageUrls.filter((u) => typeof u === "string" && isAllowedImage(u)).slice(0, 4)
-            : undefined,
+          ...(Array.isArray(m.imageUrls)
+            ? { imageUrls: m.imageUrls.filter((u) => typeof u === "string" && isAllowedImage(u)).slice(0, 4) }
+            : {}),
         }));
 
 

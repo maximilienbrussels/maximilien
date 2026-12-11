@@ -67,7 +67,14 @@ export const Route = createFileRoute("/api/create-payment-intent")({
 
         let booking: Awaited<ReturnType<typeof createPendingBooking>>;
         try {
-          booking = await createPendingBooking(input);
+          const { telefoon, startTime, endTime, opmerking, slotId: _slotId, ...required } = input;
+          booking = await createPendingBooking({
+            ...required,
+            ...(telefoon !== undefined ? { telefoon } : {}),
+            ...(startTime !== undefined ? { startTime } : {}),
+            ...(endTime !== undefined ? { endTime } : {}),
+            ...(opmerking !== undefined ? { opmerking } : {}),
+          });
           if (input.slotId) {
             const { attachSlotToBooking } = await import("@/lib/booking-payment.server");
             await attachSlotToBooking(booking.id, input.slotId);

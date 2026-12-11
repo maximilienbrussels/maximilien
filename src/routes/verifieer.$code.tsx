@@ -37,7 +37,7 @@ export function parseScanned(raw: string): { code: string; sig?: string } | null
     const last = url.pathname.split("/").filter(Boolean).pop() ?? "";
     const code = decodeURIComponent(last).replace(/^#/, "");
     const sig = url.searchParams.get("s") ?? url.searchParams.get("id") ?? undefined;
-    if (code.length >= 6) return { code, sig: sig ?? undefined };
+    if (code.length >= 6) return { code, ...(sig ? { sig } : {}) };
     return null;
   } catch {
     const code = text.replace(/^#/, "");
@@ -290,8 +290,7 @@ function VerifieerCodePage() {
                     onClick={() =>
                       navigate({
                         to: "/verifieer/$code",
-                        params: { code: clean.replace(parsedPrefix, prefix) },
-                        search: { s: undefined },
+                        params: { code: clean.replace(parsedPrefix ?? "", prefix) },
                       })
                     }
                     className="rounded-full border border-border bg-background px-3 py-1 text-xs font-mono uppercase tracking-widest hover:border-[color:var(--color-terracotta)]"
@@ -351,5 +350,5 @@ function isHonours(score: string | null | undefined) {
   const [got, total] = String(score ?? "")
     .split("/")
     .map((x) => parseInt(x, 10));
-  return Number.isFinite(got) && Number.isFinite(total) && total > 0 && got === total;
+  return Number.isFinite(got) && Number.isFinite(total) && total !== undefined && total > 0 && got === total;
 }

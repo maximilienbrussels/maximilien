@@ -193,7 +193,7 @@ function CertificaatPage() {
   const [got, total] = String(certificaat.score ?? "")
     .split("/")
     .map((x) => parseInt(x, 10));
-  const honours = Number.isFinite(got) && Number.isFinite(total) && total > 0 && got === total;
+  const honours = Number.isFinite(got) && Number.isFinite(total) && total !== undefined && total > 0 && got === total;
   const naam = titleCaseName(certificaat.volledige_naam, ct("cert.participant"));
   const academyLabel = academy ? academyName(academy, certLang) : "";
   const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -321,7 +321,9 @@ function CertificaatPage() {
       const H = pdf.internal.pageSize.getHeight(); // 210
 
       for (let i = 0; i < pages.length; i += 1) {
-        const dataUrl = await toPng(pages[i], {
+        const page = pages[i];
+        if (!page) continue;
+        const dataUrl = await toPng(page, {
           pixelRatio: 2.4,
           cacheBust: true,
           backgroundColor: "#FDFBF7",
