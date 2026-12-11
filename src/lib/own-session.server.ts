@@ -1,10 +1,12 @@
 import { useSession, getRequest, setResponseHeader } from "@tanstack/react-start/server";
+import * as awaitOriginHelpers from "./oauth-urls";
 import { sessionSecret, verifySession, sessionState, findUserById } from "./local-auth.server";
 
 function config() {
   const password = sessionSecret();
   if (!password) throw new Error("Aanmelden is tijdelijk niet ingesteld.");
-  const url = new URL(getRequest().url);
+  const { requestSiteOrigin } = awaitOriginHelpers;
+  const url = new URL(requestSiteOrigin(getRequest()));
   const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
   return {
     name: "maximilien_session_v2", password, maxAge: 7 * 24 * 3600,

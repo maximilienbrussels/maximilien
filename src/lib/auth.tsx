@@ -77,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
+    try { window.localStorage.removeItem("maximilien.session"); } catch { /* never use browser tokens */ }
     let active = true;
     let unsubscribe: (() => void) | undefined;
     void (async () => {

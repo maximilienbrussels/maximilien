@@ -11,11 +11,13 @@ import { PasswordInput } from "@/components/PasswordInput";
 import { BlueskyIcon, GitHubIcon, GoogleIcon, MastodonIcon, RoutIcon } from "@/components/auth/ProviderIcons";
 import { MastodonInstanceDialog } from "@/components/auth/MastodonInstanceDialog";
 import { BlueskyHandleDialog } from "@/components/auth/BlueskyHandleDialog";
-import { startOAuth } from "@/lib/oauth-status";
+import { startOAuth, useConfiguredProviders } from "@/lib/oauth-status";
 import { stashRedirect } from "@/lib/redirect";
 
 import { MLogo } from "@/components/MLogo";
 import { useServerFn } from "@tanstack/react-start";
+import { requestActivationCode, activateAccount } from "@/lib/activation.functions";
+import { startPasskeyLogin, finishPasskeyLogin } from "@/lib/webauthn.functions";
 import { setBrevoKeyForSession } from "@/lib/auth-email.functions";
 import { LoginCodeForm } from "@/components/LoginCodeForm";
 import { DevSecretsModal } from "@/components/DevSecretsModal";
@@ -126,6 +128,11 @@ function AuthPage() {
   const saveBrevoKey = useServerFn(setBrevoKeyForSession);
   const runDiagnose = useServerFn(diagnoseBrevo);
   const checkAccess = useServerFn(checkPortalAccess);
+  const requestActivation = useServerFn(requestActivationCode);
+  const activate = useServerFn(activateAccount);
+  const beginPasskey = useServerFn(startPasskeyLogin);
+  const completePasskey = useServerFn(finishPasskeyLogin);
+  const { available: configuredProviders } = useConfiguredProviders();
 
   const routeAuthenticatedUser = useMemo(() => singleFlight(async (): Promise<boolean> => {
     const { data } = await supabase.auth.getUser();
@@ -178,7 +185,11 @@ function AuthPage() {
     }
     setBusy(true);
     try {
-      toast.error("Accountactivatie wordt na de migratie van medewerkersuitnodigingen opnieuw ingeschakeld. Vraag een beheerder om een Cloud-uitnodiging.");
+      await requestActivation({ data: { email: parsed.data, next: postLoginPath } });
+      setActivationStep(2);
+      toast.success("Als je werkadres uitgenodigd is, ontvang je een activatiecode.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Activeren mislukt.");
     } finally {
       setBusy(false);
     }
@@ -193,7 +204,11 @@ function AuthPage() {
     }
     setBusy(true);
     try {
-      toast.error("Deze oude activatiecode kan geen Cloud-account aanmaken. Vraag een nieuwe uitnodiging aan een beheerder.");
+      await activate({ data: { email, code: activationCode, password: newPassword, next: postLoginPath } });
+      await supabase.auth.setSession("cookie-session");
+      await routeAuthenticatedUser();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Activeren mislukt.");
     } finally {
       setBusy(false);
     }
@@ -343,9 +358,18 @@ function AuthPage() {
     }
   }
 
-  /** Legacy passkeys cannot issue a Cloud session. */
-  function signInWithPasskey() {
-    toast.info("Passkeys worden na de accountmigratie opnieuw ingeschakeld. Gebruik je e-mailadres of wachtwoord.");
+  async function signInWithPasskey() {
+    setBusy(true);
+    try {
+      const options = await beginPasskey({ data: {} });
+      const { startAuthentication } = await import("@simplewebauthn/browser");
+      const response = await startAuthentication({ optionsJSON: options });
+      await completePasskey({ data: { response: response as unknown as Record<string, unknown> } });
+      await supabase.auth.setSession("cookie-session");
+      await routeAuthenticatedUser();
+    } catch (error) {
+      if (!(error instanceof Error && ["NotAllowedError", "AbortError"].includes(error.name))) toast.error(error instanceof Error ? error.message : "Passkey niet beschikbaar.");
+    } finally { setBusy(false); }
   }
 
   async function sendReset(e: React.FormEvent) {
@@ -527,17 +551,19 @@ function AuthPage() {
             <h2 className="text-sm font-bold">Aanmelden</h2>
 
             {/* Eén uniforme rij ronde icoonknoppen — identiek aan het klantenportaal. */}
-            <div className="mt-5 flex justify-center gap-4">
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
               {(
-                [{ id: "google", label: "Google", Icon: GoogleIcon }] as const
+                [{ id: "google", label: "Google", Icon: GoogleIcon }, { id: "github", label: "GitHub", Icon: GitHubIcon }, { id: "mastodon", label: "Mastodon", Icon: MastodonIcon }, { id: "bluesky", label: "Bluesky", Icon: BlueskyIcon }, { id: "rout", label: "ROUT", Icon: RoutIcon }] as const
               ).map(({ id, label, Icon }) => (
                 <button
                   key={id}
                   type="button"
                   aria-label={`Inloggen met ${label}`}
-                  title={`Inloggen met ${label}`}
-                  disabled={busy}
+                  title={configuredProviders.includes(id) ? `Inloggen met ${label}` : `${label}: nog niet ingesteld`}
+                  disabled={busy || !configuredProviders.includes(id)}
                   onClick={() => {
+                    if (id === "mastodon") { setMastodonOpen(true); return; }
+                    if (id === "bluesky") { setBlueskyOpen(true); return; }
                     stashRedirect(postLoginPath);
                     startOAuth(id, postLoginPath);
                   }}
@@ -548,6 +574,7 @@ function AuthPage() {
               ))}
             </div>
 
+            <p className="mt-3 text-center text-xs text-muted-foreground">Grijze inlogopties zijn op dit adres nog niet ingesteld.</p>
             <div className="my-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
               <span className="h-px flex-1 bg-border" /> of{" "}
               <span className="h-px flex-1 bg-border" />

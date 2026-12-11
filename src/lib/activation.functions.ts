@@ -4,7 +4,7 @@ import { z } from "zod";
 const emailSchema = z.string().trim().toLowerCase().email().max(254);
 
 
-/** Legacy activatie is uitgeschakeld: alleen Cloud kan nieuwe accounts en sessies aanmaken. */
+/** Invitation-only activation; no public staff signup and no proof returned to the browser. */
 export const requestActivationCode = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z.object({
