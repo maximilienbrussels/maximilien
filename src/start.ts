@@ -1,7 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+import { attachAuthToken } from "@/lib/auth-token-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -29,6 +29,6 @@ export const startInstance = createStart(() => ({
   // Render route components only in the browser. API handlers and server
   // functions remain server-side and continue to work normally.
   defaultSsr: false,
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [attachAuthToken],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

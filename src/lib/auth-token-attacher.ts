@@ -1,2 +1,4 @@
-// Kept as an import-compatible alias for the migrated application.
-export { attachSupabaseAuth as attachAuthToken } from "@/integrations/supabase/auth-attacher";
+import { createMiddleware } from "@tanstack/react-start";
+/** Browser sessions travel only in encrypted HttpOnly cookies. */
+export const attachAuthToken = createMiddleware({ type: "function" })
+  .client(async ({ next }) => next());

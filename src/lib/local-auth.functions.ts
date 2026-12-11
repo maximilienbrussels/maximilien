@@ -15,7 +15,7 @@ const safeNext = (value: unknown, fallback = "/account") =>
 
 /** Aanmelden met e-mailadres en wachtwoord. */
 export const loginWithPassword = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z.object({ email: emailSchema, password: z.string().min(1).max(200) }).parse(d),
   )
   .handler(async ({ data }) => {
@@ -34,38 +34,13 @@ export const loginWithPassword = createServerFn({ method: "POST" })
     if (!result) {
       throw new Error("E-mailadres of wachtwoord klopt niet.");
     }
-    return { token: await auth.signSession(result.user), user: result.user };
-  });
-
-/** Huidige sessie ophalen op basis van de bewaarde token. */
-export const sessionFromToken = createServerFn({ method: "POST" })
-  .validator((d: unknown) => z.object({ token: z.string().min(10).max(4000) }).parse(d))
-  .handler(async ({ data }) => {
-    const auth = await import("./local-auth.server");
-    try {
-      const claims = await auth.verifySession(data.token);
-      // Afgemelde of ingetrokken sessie: de browser moet opnieuw aanmelden.
-      if ((await auth.sessionState(claims)) === "revoked") return { user: null };
-      const user = await auth.findUserById(String(claims.sub));
-      if (user) return { user };
-      // Databank onbereikbaar? De claims volstaan om ingelogd te blijven.
-      return {
-        user: {
-          id: String(claims.sub),
-          email: String(claims["email"] ?? ""),
-          name: (claims["name"] as string | null) ?? null,
-          avatarUrl: null,
-          emailVerifiedAt: claims["email_verified"] ? new Date().toISOString() : null,
-        },
-      };
-    } catch {
-      return { user: null };
-    }
+    const { publishSession } = await import("./own-session.server");
+    return { token: await publishSession(await auth.signSession(result.user)), user: result.user };
   });
 
 /** Inloglink of bevestigingslink omzetten naar een sessie. */
 export const redeemAuthToken = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         token: z.string().min(6).max(300),
@@ -79,12 +54,13 @@ export const redeemAuthToken = createServerFn({ method: "POST" })
       (await auth.sessionFromMagicToken(data.token, data.kind ?? "magic")) ??
       (await auth.sessionFromMagicToken(data.token, "verify"));
     if (!session) throw new Error("Deze link is verlopen of al gebruikt. Vraag een nieuwe aan.");
-    return { token: session.token, user: session.user, next: safeNext(session.redirectTo) };
+    const { publishSession } = await import("./own-session.server");
+    return { token: await publishSession(session.token), user: session.user, next: safeNext(session.redirectTo) };
   });
 
 /** Nieuw wachtwoord instellen met een herstel-token uit de mail. */
 export const resetPasswordWithToken = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z.object({ token: z.string().min(6).max(300), password: passwordSchema }).parse(d),
   )
   .handler(async ({ data }) => {
@@ -99,13 +75,14 @@ export const resetPasswordWithToken = createServerFn({ method: "POST" })
     await auth.confirmMailbox(user.id, { keepPassword: false });
     await auth.setPassword(user.id, data.password);
     const fresh = (await auth.findUserById(user.id)) ?? user;
-    return { token: await auth.signSession(fresh), user: fresh };
+    const { publishSession } = await import("./own-session.server");
+    return { token: await publishSession(await auth.signSession(fresh)), user: fresh };
   });
 
 /** Wachtwoord wijzigen terwijl je ingelogd bent. */
 export const changePassword = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({ currentPassword: z.string().max(200).optional(), password: passwordSchema })
       .parse(d),
@@ -133,18 +110,8 @@ export const changePassword = createServerFn({ method: "POST" })
         ? { mfa: true, mfaAt: claims.mfa_at }
         : undefined,
     );
-    return { ok: true as const, token };
-  });
-
-/** Afmelden: trekt precies deze sessie in op de server. */
-export const signOutSession = createServerFn({ method: "POST" })
-  .validator((d: unknown) => z.object({ token: z.string().min(10).max(4000) }).parse(d))
-  .handler(async ({ data }) => {
-    const auth = await import("./local-auth.server");
-    await auth.revokeSessionToken(data.token).catch((error: unknown) => {
-      console.error("[auth] sessie intrekken mislukt:", error);
-    });
-    return { ok: true as const };
+    const { publishSession } = await import("./own-session.server");
+    return { ok: true as const, token: await publishSession(token) };
   });
 
 /** Overal afmelden: alle sessies van het eigen account vervallen. */
@@ -159,7 +126,7 @@ export const signOutEverywhere = createServerFn({ method: "POST" })
 /** Naam of avatar bijwerken. */
 export const updateOwnProfile = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         name: z.string().trim().max(160).optional(),
