@@ -22,9 +22,9 @@ export const startPasskeyRegistration = createServerFn({ method: "POST" })
 
     // Wie al een tweede stap heeft, moet die eerst bevestigen voor hij een
     // extra passkey toevoegt (anders omzeilt een gestolen wachtwoord de 2FA).
-    if ((context.claims as { mfa?: unknown } | null)?.mfa !== true) {
-      const { hasAnyFactor } = await import("./mfa.server");
-      if (await hasAnyFactor(userId)) {
+    if (!(await (await import("./permission-core.server")).mfaDone({ claims: context.claims }))) {
+      const { hasAnyFactorStrict } = await import("./mfa.server");
+      if (await hasAnyFactorStrict(userId)) {
         throw new Error("Bevestig eerst je identiteit met je huidige tweede stap.");
       }
     }
@@ -44,12 +44,12 @@ export const startPasskeyRegistration = createServerFn({ method: "POST" })
       attestationType: "none",
       excludeCredentials: (existing ?? []).map((c) => ({
         id: c.credential_id,
-        transports: (c.transports ?? undefined) as
-          ("ble" | "hybrid" | "internal" | "nfc" | "usb")[] | undefined,
+        transports: (c.transports ?? []) as
+          ("ble" | "hybrid" | "internal" | "nfc" | "usb")[],
       })),
       authenticatorSelection: {
         residentKey: "preferred",
-        userVerification: "preferred",
+        userVerification: "required",
       },
       // No authenticatorAttachment on purpose: the browser then offers this
       // device, a phone via QR code (hybrid) and security keys.
@@ -63,7 +63,7 @@ export const startPasskeyRegistration = createServerFn({ method: "POST" })
 /** Registratie stap 2: verifieert het antwoord van de authenticator en slaat de credential op. */
 export const finishPasskeyRegistration = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         response: z.record(z.string(), z.unknown()),
@@ -77,6 +77,9 @@ export const finishPasskeyRegistration = createServerFn({ method: "POST" })
     const { isoBase64URL } = await import("@simplewebauthn/server/helpers");
 
     const userId = context.userId as string;
+    const { mfaDone } = await import("./permission-core.server");
+    const { hasAnyFactorStrict } = await import("./mfa.server");
+    if (!mfaDone({ claims: context.claims }) && await hasAnyFactorStrict(userId)) throw new Error("Bevestig eerst je huidige tweede stap.");
     const { rpID, origin } = await webauthnContext();
 
     const expectedChallenge = await consumeChallenge({ purpose: "registration", userId });
@@ -89,6 +92,7 @@ export const finishPasskeyRegistration = createServerFn({ method: "POST" })
       expectedChallenge,
       expectedOrigin: origin,
       expectedRPID: rpID,
+      requireUserVerification: true,
     });
 
     if (!verification.verified || !verification.registrationInfo) {
@@ -112,13 +116,15 @@ export const finishPasskeyRegistration = createServerFn({ method: "POST" })
     // De nieuwe passkey telt meteen als voltooide tweede stap.
     const auth = await import("./local-auth.server");
     const user = await auth.findUserById(userId);
-    const token = user ? await auth.signSession(user, { mfa: true }) : null;
+    if (!user) throw new Error("Je account werd niet gevonden.");
+    const { publishSession } = await import("./own-session.server");
+    const token = await publishSession(await auth.signSession(user, { mfa: true }));
     return { ok: true as const, deviceType: credentialDeviceType, token };
   });
 
 /** Login stap 1 (publiek): geeft altijd opties terug, ongeacht of het e-mailadres bestaat. */
 export const startPasskeyLogin = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z.object({ email: z.string().trim().toLowerCase().email().max(254).optional() }).parse(d),
   )
   .handler(async ({ data }) => {
@@ -127,11 +133,11 @@ export const startPasskeyLogin = createServerFn({ method: "POST" })
       "./webauthn.server"
     );
     await ensureWebauthnSchema();
-    const { checkRateLimit, clientIdentifier } = await import("./rate-limit.server");
+    const { checkStrictRateLimit, clientIdentifier } = await import("./rate-limit.server");
     const { getRequestHeaders } = await import("@tanstack/react-start/server");
 
     const headers = new Headers(getRequestHeaders() as unknown as Record<string, string>);
-    const ok = await checkRateLimit("passkey-login-start", clientIdentifier(headers), 20, 60);
+    const ok = await checkStrictRateLimit("passkey-login-start", clientIdentifier(headers), 20, 60);
     if (!ok)
       throw new Error("Even geduld — te veel pogingen. Probeer opnieuw over enkele minuten.");
 
@@ -141,8 +147,7 @@ export const startPasskeyLogin = createServerFn({ method: "POST" })
     // sleutel-ID's van een gekozen account (discoverable passkeys volstaan).
     const options = await generateAuthenticationOptions({
       rpID,
-      allowCredentials: undefined,
-      userVerification: "preferred",
+      userVerification: "required",
     });
 
     await storeChallenge({
@@ -156,7 +161,7 @@ export const startPasskeyLogin = createServerFn({ method: "POST" })
 
 /** Login stap 2 (publiek): verifieert het antwoord en levert een verify-token op om de sessie te starten. */
 export const finishPasskeyLogin = createServerFn({ method: "POST" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z
       .object({
         email: z.string().trim().toLowerCase().email().max(254).optional(),
@@ -170,11 +175,11 @@ export const finishPasskeyLogin = createServerFn({ method: "POST" })
     const { webauthnContext, consumeChallengeValue, challengeFromResponse } = await import(
       "./webauthn.server"
     );
-    const { checkRateLimit, clientIdentifier } = await import("./rate-limit.server");
+    const { checkStrictRateLimit, clientIdentifier } = await import("./rate-limit.server");
     const { getRequestHeaders } = await import("@tanstack/react-start/server");
 
     const headers = new Headers(getRequestHeaders() as unknown as Record<string, string>);
-    const ok = await checkRateLimit("passkey-login-finish", clientIdentifier(headers), 20, 60);
+    const ok = await checkStrictRateLimit("passkey-login-finish", clientIdentifier(headers), 20, 60);
     if (!ok)
       throw new Error("Even geduld — te veel pogingen. Probeer opnieuw over enkele minuten.");
 
@@ -204,12 +209,13 @@ export const finishPasskeyLogin = createServerFn({ method: "POST" })
       expectedChallenge,
       expectedOrigin: origin,
       expectedRPID: rpID,
+      requireUserVerification: true,
       credential: {
         id: stored.credential_id,
         publicKey: isoBase64URL.toBuffer(stored.public_key),
         counter: Number(stored.counter),
-        transports: (stored.transports ?? undefined) as
-          ("ble" | "hybrid" | "internal" | "nfc" | "usb")[] | undefined,
+        transports: (stored.transports ?? []) as
+          ("ble" | "hybrid" | "internal" | "nfc" | "usb")[],
       },
     });
 
@@ -217,13 +223,14 @@ export const finishPasskeyLogin = createServerFn({ method: "POST" })
       throw new Error("De passkey kon niet worden geverifieerd.");
     }
 
-    await dbAdmin
+    const { error: counterError } = await dbAdmin
       .from("webauthn_credentials")
       .update({
         counter: verification.authenticationInfo.newCounter,
         last_used_at: new Date().toISOString(),
       })
       .eq("id", stored.id);
+    if (counterError) throw counterError;
 
     const { data: profile } = await dbAdmin
       .from("app_users")
@@ -238,7 +245,8 @@ export const finishPasskeyLogin = createServerFn({ method: "POST" })
     const auth = await import("./local-auth.server");
     const user = await auth.findUserById(String(stored.user_id));
     if (!user) throw new Error("Geen account gevonden voor deze passkey.");
-    const session = await auth.signSession(user, { mfa: true });
+    const { publishSession } = await import("./own-session.server");
+    const session = await publishSession(await auth.signSession(user, { mfa: true }));
     return { email, token: session, user };
   });
 
@@ -261,9 +269,16 @@ export const listMyPasskeys = createServerFn({ method: "GET" })
 /** Verwijdert een eigen passkey, via de RLS-context van de gebruiker. */
 export const deleteMyPasskey = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .validator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    const { mfaDone, resolveTeamAccessRaw } = await import("./permission-core.server");
+    if (!mfaDone({ claims: context.claims }) || Date.now() / 1000 - Number((context.claims as Record<string, unknown>)["mfa_at"]) > 300) throw new Error("Bevestig opnieuw je tweede stap.");
+    const { hasAnyFactorStrict, methodsFor } = await import("./mfa.server");
+    await hasAnyFactorStrict(context.userId);
+    const methods = await methodsFor(context.userId);
     const { dbAdmin } = await import("@/lib/db-admin.server");
+    const { data: keys } = await dbAdmin.from("webauthn_credentials").select("id").eq("user_id", context.userId);
+    if ((await resolveTeamAccessRaw({ userId: context.userId, claims: context.claims })).allowed && !methods.totp && !methods.phone && (keys?.length ?? 0) <= 1) throw new Error("Medewerkers moeten minstens één tweede stap behouden.");
     const { error } = await dbAdmin
       .from("webauthn_credentials")
       .delete()
@@ -276,7 +291,7 @@ export const deleteMyPasskey = createServerFn({ method: "POST" })
 /** Hernoemt een eigen passkey (bv. "iPhone van Max"), via de RLS-context. */
 export const renameMyPasskey = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(60) }).parse(d),
   )
   .handler(async ({ data, context }) => {

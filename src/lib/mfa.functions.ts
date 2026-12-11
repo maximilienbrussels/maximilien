@@ -12,7 +12,8 @@ async function mfaSession(userId: string): Promise<string> {
   const auth = await import("./local-auth.server");
   const user = await auth.findUserById(userId);
   if (!user) throw new Error("Je account werd niet gevonden.");
-  return auth.signSession(user, { mfa: true });
+  const { publishSession } = await import("./own-session.server");
+  return publishSession(await auth.signSession(user, { mfa: true }));
 }
 
 /** Heeft deze sessie een recente, geldige tweede stap? */
@@ -314,7 +315,7 @@ export const removeMfaMethod = createServerFn({ method: "POST" })
   .validator((d: unknown) => z.object({ method: z.enum(["totp", "phone"]) }).parse(d))
   .handler(async ({ data, context }) => {
     const ctx = context as unknown as Ctx;
-    if (ctx.claims["mfa"] !== true) throw new Error("Bevestig eerst je tweede stap.");
+    if (!(await sessionHasMfa(ctx))) throw new Error("Bevestig eerst je tweede stap.");
     const mfa = await import("./mfa.server");
     const m = await mfa.methodsFor(ctx.userId);
     const left = [m.passkey, m.totp && data.method !== "totp", m.phone && data.method !== "phone"].filter(Boolean).length;
@@ -338,7 +339,7 @@ export const regenerateRecoveryCodes = createServerFn({ method: "POST" })
   .middleware([requireAuth])
   .handler(async ({ context }) => {
     const ctx = context as unknown as Ctx;
-    if (ctx.claims["mfa"] !== true) throw new Error("Bevestig eerst je tweede stap.");
+    if (!(await sessionHasMfa(ctx))) throw new Error("Bevestig eerst je tweede stap.");
     const mfa = await import("./mfa.server");
     if (!(await mfa.hasAnyFactor(ctx.userId))) throw new Error("Stel eerst een tweede stap in.");
     await rate("mfa-recovery", ctx.userId, 5, 3600);
