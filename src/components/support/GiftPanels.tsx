@@ -184,7 +184,7 @@ export function GiftPanels() {
   const L = base(lang);
   const c = deepTx(tx, COPY[L]);
   const [freq, setFreq] = useState<DonationFrequency>("once");
-  const [preset, setPreset] = useState<number>(DONATION_PRESETS.once[1]);
+  const [preset, setPreset] = useState<number>(DONATION_PRESETS.once[1] ?? 0);
   const [custom, setCustom] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -211,7 +211,7 @@ export function GiftPanels() {
 
   function switchFreq(f: DonationFrequency) {
     setFreq(f);
-    setPreset(DONATION_PRESETS[f][1]);
+    setPreset(DONATION_PRESETS[f][1] ?? 0);
     setCustom("");
   }
 

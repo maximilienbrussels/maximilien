@@ -53,7 +53,7 @@ export function AboutPage() {
     queryFn: () => loadAvatars(),
     staleTime: 5 * 60_000,
   });
-  const tx = (o: Record<string, string>) => translate(o[lang] ?? o.nl);
+  const tx = (o: Record<string, string>) => translate(o[lang] ?? o["nl"] ?? "");
 
   const PILLARS = [
     { title: t("about.pillar.welfare"), body: t("about.pillar.welfare.body") },

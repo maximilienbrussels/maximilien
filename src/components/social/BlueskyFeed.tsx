@@ -120,7 +120,12 @@ export function BlueskyFeedGrid({
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {posts.slice(0, limit).map((post) => (
-        <BlueskyPostCard key={post.uri} post={post} avatar={profile?.avatar} compact={compact} />
+        <BlueskyPostCard
+          key={post.uri}
+          post={post}
+          {...(profile?.avatar !== undefined ? { avatar: profile.avatar } : {})}
+          compact={compact}
+        />
       ))}
     </div>
   );
@@ -171,7 +176,11 @@ export function BlueskyFeedPaginated({ pageSize = 12 }: { pageSize?: number }) {
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {posts.map((post) => (
-          <BlueskyPostCard key={post.uri} post={post} avatar={profile?.avatar} />
+          <BlueskyPostCard
+            key={post.uri}
+            post={post}
+            {...(profile?.avatar !== undefined ? { avatar: profile.avatar } : {})}
+          />
         ))}
       </div>
 

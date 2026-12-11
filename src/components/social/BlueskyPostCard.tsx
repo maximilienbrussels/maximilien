@@ -148,6 +148,7 @@ function Media({
   if (post.images.length === 0) return null;
   if (post.images.length === 1) {
     const img = post.images[0];
+    if (!img) return null;
     return (
       <Thumb
         src={img.url}
@@ -287,7 +288,13 @@ export function BlueskyPostCard({
           onClose={() => setLightbox(null)}
         />
       )}
-      {detail && <BlueskyPostDialog post={post} avatar={avatar} onClose={() => setDetail(false)} />}
+      {detail && (
+        <BlueskyPostDialog
+          post={post}
+          {...(avatar !== undefined ? { avatar } : {})}
+          onClose={() => setDetail(false)}
+        />
+      )}
     </article>
   );
 }

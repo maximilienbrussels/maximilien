@@ -668,9 +668,9 @@ function OrdersTab({ c, lang }: { c: Copy; lang: Lang }) {
               </p>
               <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
                 {(o.order_items ?? []).map((it: Row) => (
-                  <li key={it.id} className="truncate">
-                    {it.quantity}× {it.products?.title ?? c.product} —{" "}
-                    {euro(it.price_at_purchase_cents * it.quantity)}
+                  <li key={it["id"]} className="truncate">
+                    {it["quantity"]}× {it["products"]?.title ?? c.product} —{" "}
+                    {euro(it["price_at_purchase_cents"] * it["quantity"])}
                   </li>
                 ))}
               </ul>
@@ -954,7 +954,11 @@ function SettingsTab({
                   value={voornaam}
                   onChange={(e) => {
                     setVoornaam(e.target.value);
-                    setNameErrors((p) => ({ ...p, first: undefined }));
+                    setNameErrors((p) => {
+                      const next = { ...p };
+                      delete next.first;
+                      return next;
+                    });
                   }}
                   aria-invalid={!!nameErrors.first}
                   className="mt-1 h-12"
@@ -970,7 +974,11 @@ function SettingsTab({
                   value={achternaam}
                   onChange={(e) => {
                     setAchternaam(e.target.value);
-                    setNameErrors((p) => ({ ...p, last: undefined }));
+                    setNameErrors((p) => {
+                      const next = { ...p };
+                      delete next.last;
+                      return next;
+                    });
                   }}
                   aria-invalid={!!nameErrors.last}
                   className="mt-1 h-12"

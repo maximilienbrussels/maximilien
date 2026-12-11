@@ -92,7 +92,7 @@ function IncomingTab({ canManage }: { canManage: boolean }) {
       text: p.text,
       createdAt: p.createdAt,
       url: p.url,
-      image: p.images[0]?.url,
+      image: p.images[0]?.url ?? "",
     })),
     ...mastoPosts.map((p) => ({
       platform: "mastodon" as const,

@@ -249,7 +249,7 @@ export function AcademyQuiz({ slug }: { slug: string }) {
         combineName(profile?.first_name, profile?.last_name, profile?.full_name) ?? "";
       const parts = combined.trim().split(/\s+/).filter(Boolean);
       if (parts.length) {
-        setVoornaam(parts[0]);
+        setVoornaam(parts[0] ?? "");
         setAchternaam(parts.slice(1).join(" "));
         setEditNaam(parts.length < 2);
       }
@@ -527,6 +527,7 @@ export function AcademyQuiz({ slug }: { slug: string }) {
   /** Volgende vraag binnen de module; sluit de module af op de laatste vraag. */
   function goNext() {
     const m = modules[moduleIdx];
+    if (m === undefined) return;
     const rows = vragenPerModule.get(m) ?? [];
     if (qIdx < rows.length - 1) {
       setQIdx((i) => i + 1);
@@ -535,6 +536,7 @@ export function AcademyQuiz({ slug }: { slug: string }) {
     }
     const ok = rows.filter((v) => feedback[v.id]?.juist).length;
     const need = needFor(m);
+    if (need === undefined) return;
     const passed = ok >= need;
     if (passed && !passedModules.includes(m)) setPassedModules((p) => [...p, m]);
     setModuleResult({ module: m, ok, total: rows.length, need, passed });

@@ -84,7 +84,11 @@ export function ProductImagesEditor({ productId }: { productId: number }) {
     const rows = images.data ? [...images.data] : [];
     const target = index + dir;
     if (target < 0 || target >= rows.length) return;
-    [rows[index], rows[target]] = [rows[target], rows[index]];
+    const current = rows[index];
+    const targetItem = rows[target];
+    if (!current || !targetItem) return;
+    rows[index] = targetItem;
+    rows[target] = current;
     reorder.mutate(rows);
   };
 
@@ -191,7 +195,7 @@ export function ProductImagesEditor({ productId }: { productId: number }) {
         uploadCategory="general"
         title={t("shop.images.pickerTitle")}
         onSelect={(asset: MediaAsset) =>
-          addImage.mutate({ media_id: asset.id, alt: asset.title || undefined })
+          addImage.mutate({ media_id: asset.id, ...(asset.title ? { alt: asset.title } : {}) })
         }
       />
     </div>
