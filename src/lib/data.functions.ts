@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { ORG_ID, publicClient } from "@/lib/supabase-public";
-import { db, one } from "@/lib/neon.server";
 import { normalizePublicImageUrl } from "@/lib/s3.server";
 
 
@@ -75,10 +74,13 @@ export type ProductDTO = {
 export const getOrganisation = createServerFn({ method: "GET" }).handler(
   async (): Promise<OrgDTO | null> => {
     try {
-      return await one<OrgDTO>(
-        db()`select id, name, street, house_number, postal_code, city, country, vision, lat, lon
-             from organisations where id = ${ORG_ID} limit 1`,
-      );
+      const { data, error } = await publicClient()
+        .from("organisations")
+        .select("id, name, street, house_number, postal_code, city, country, vision, lat, lon")
+        .eq("id", ORG_ID)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as OrgDTO | null) ?? null;
     } catch (err) {
       console.error("SSR data loading warning (organisation):", err);
       return null;
@@ -89,9 +91,13 @@ export const getOrganisation = createServerFn({ method: "GET" }).handler(
 export const getPaymentDetails = createServerFn({ method: "GET" }).handler(
   async (): Promise<PaymentDetailsDTO | null> => {
     try {
-      return await one<PaymentDetailsDTO>(
-        db()`select name, iban, bic, email from organisations where id = ${ORG_ID} limit 1`,
-      );
+      const { data, error } = await publicClient()
+        .from("organisations")
+        .select("name, iban, bic, email")
+        .eq("id", ORG_ID)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as PaymentDetailsDTO | null) ?? null;
     } catch (err) {
       console.error("SSR data loading warning (payment details):", err);
       return null;
@@ -111,16 +117,6 @@ function normaliseHours(rows: HoursDTO[]): HoursDTO[] {
 
 export const getHours = createServerFn({ method: "GET" }).handler(async (): Promise<HoursDTO[]> => {
   try {
-    const rows = (await db()`select day_of_week, open_time, close_time, audience_type
-             from operational_hours where organisation_id = ${ORG_ID}`) as HoursDTO[];
-    if (rows.length > 0) return normaliseHours(rows);
-  } catch (err) {
-    console.error("SSR data loading warning (hours):", err);
-  }
-  // Openingsuren zijn publieke data en staan ook in de hoofddatabase. Zonder
-  // deze tweede weg toont de homepage een leeg/onbruikbaar urenblok wanneer
-  // de Neon-connectie ontbreekt.
-  try {
     const { data, error } = await publicClient()
       .from("operational_hours")
       .select("day_of_week, open_time, close_time, audience_type")
@@ -128,30 +124,24 @@ export const getHours = createServerFn({ method: "GET" }).handler(async (): Prom
     if (error) throw error;
     return normaliseHours((data ?? []) as HoursDTO[]);
   } catch (err) {
-    console.error("SSR data loading warning (hours fallback):", err);
+    console.error("SSR data loading warning (hours):", err);
     return [];
   }
 });
 
-let animalColumnsReady: Promise<void> | null = null;
-/** Zelfmigrerend: kolom voor de aankomstdatum van een dier. */
-export function ensureAnimalColumns(): Promise<void> {
-  animalColumnsReady ??= Promise.resolve(db()`alter table animals add column if not exists arrived_on date`)
-    .then(() => undefined)
-    .catch((err) => {
-      animalColumnsReady = null;
-      console.error("animals.arrived_on migratie mislukt:", err);
-    });
-  return animalColumnsReady;
-}
-
 export const getAnimals = createServerFn({ method: "GET" }).handler(
   async (): Promise<AnimalDTO[]> => {
     try {
-      await ensureAnimalColumns();
-      const rows = (await db()`select id, name, species, description, image_url, qr_hash, arrived_on
-             from animals where organisation_id = ${ORG_ID} order by id`) as AnimalDTO[];
-      return rows.map((a) => ({ ...a, image_url: normalizePublicImageUrl(a.image_url) }));
+      const { data, error } = await publicClient()
+        .from("animals")
+        .select("id, name, species, description, image_url, qr_hash, arrived_on")
+        .eq("organisation_id", ORG_ID)
+        .order("id");
+      if (error) throw error;
+      return ((data ?? []) as AnimalDTO[]).map((animal) => ({
+        ...animal,
+        image_url: normalizePublicImageUrl(animal.image_url),
+      }));
     } catch (err) {
       console.error("SSR data loading warning (animals):", err);
       return [];
@@ -181,44 +171,41 @@ function resolveImageUrl(row: ProductImageRow & { media_url?: string | null }): 
 export const getProducts = createServerFn({ method: "GET" }).handler(
   async (): Promise<ProductDTO[]> => {
     try {
-      const products = (await db()`select id, title, description, title_nl, title_fr, title_en,
-             desc_nl, desc_fr, desc_en, is_catalog, image_url, price_cents, stock_quantity,
-             is_packaging_free, c2c_eligible, c2c_refund_value_cents, availability, required_level
-             from products
-             where organisation_id = ${ORG_ID} and is_catalog = true and deleted_at is null
-             order by id`) as ProductDTO[];
+      const { data: productRows, error: productError } = await publicClient()
+        .from("products")
+        .select("id, title, description, title_nl, title_fr, title_en, desc_nl, desc_fr, desc_en, is_catalog, image_url, price_cents, stock_quantity, is_packaging_free, c2c_eligible, c2c_refund_value_cents, availability, required_level")
+        .eq("organisation_id", ORG_ID)
+        .eq("is_catalog", true)
+        .is("deleted_at", null)
+        .order("id");
+      if (productError) throw productError;
+      const products = (productRows ?? []) as ProductDTO[];
       if (products.length === 0) return [];
 
-      const ids = products.map((p) => p.id);
-      // Hoofdfoto eerst, dan de hoverfoto, dan de handmatige volgorde. De
-      // rolkolommen bestaan niet in oudere databanken: dan vallen we terug.
-      const imageRows = (await db()`select pi.product_id, pi.id, pi.media_id, pi.url, pi.alt, pi.position,
-             m.storage_url as media_url
-             from product_images pi
-             left join media_assets m on m.id::text = pi.media_id::text and m.deleted_at is null
-             where pi.product_id = any(${ids})
-             order by pi.product_id, pi.is_primary desc, pi.is_hover desc, pi.position`
-        .catch(
-          () => db()`select product_id, id, media_id, url, alt, position
-             from product_images
-             where product_id = any(${ids})
-             order by product_id, position`,
-        )) as ProductImageRow[];
+      const ids = products.map((product) => product.id);
+      const { data: imageData, error: imageError } = await publicClient()
+        .from("product_images")
+        .select("product_id, id, media_id, url, alt, position")
+        .in("product_id", ids)
+        .order("product_id")
+        .order("position");
+      if (imageError) throw imageError;
+      const imageRows = (imageData ?? []) as ProductImageRow[];
 
       const imagesByProduct = new Map<number, ProductImageDTO[]>();
       for (const row of imageRows) {
         const url = resolveImageUrl(row);
         if (!url) continue;
-        const pid = Number(row.product_id);
-        const list = imagesByProduct.get(pid) ?? [];
+        const productId = Number(row.product_id);
+        const list = imagesByProduct.get(productId) ?? [];
         list.push({ id: row.id, url, alt: row.alt, position: row.position });
-        imagesByProduct.set(pid, list);
+        imagesByProduct.set(productId, list);
       }
 
-      return products.map((p) => ({
-        ...p,
-        image_url: normalizePublicImageUrl(p.image_url),
-        images: imagesByProduct.get(Number(p.id)) ?? [],
+      return products.map((product) => ({
+        ...product,
+        image_url: normalizePublicImageUrl(product.image_url),
+        images: imagesByProduct.get(Number(product.id)) ?? [],
       }));
     } catch (err) {
       console.error("SSR data loading warning (products):", err);
