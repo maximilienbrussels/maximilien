@@ -293,7 +293,7 @@ function EventDialog({
                 return;
               }
               onSave({
-                id: event?.id,
+                ...(event?.id !== undefined ? { id: event.id } : {}),
                 ...form,
                 titleNl: form.titleNl.trim(),
                 titleFr: form.titleFr.trim(),

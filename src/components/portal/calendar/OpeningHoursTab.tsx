@@ -336,7 +336,7 @@ function ExceptionDialog({
                 return;
               }
               onSave({
-                id: exception?.id,
+                ...(exception?.id !== undefined ? { id: exception.id } : {}),
                 dateFrom: form.dateFrom,
                 dateTo: form.dateTo,
                 closed: form.closed,

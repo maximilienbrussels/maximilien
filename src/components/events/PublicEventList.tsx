@@ -158,11 +158,11 @@ function RegisterDialog({ event, lang, onClose }: { event: PublicEvent | null; l
       } else {
         const res = await register({ data: payload });
         if (res.ok) setDone(res.status === "waitlist" ? "waitlist" : "confirmed");
-        else setErr(c[`err_${res.reason}`] ?? c.err_generic);
+        else setErr(c[`err_${res.reason}`] ?? c["err_generic"] ?? null);
       }
       void qc.invalidateQueries({ queryKey: publicEventsQO.queryKey });
     } catch {
-      setErr(c.err_generic);
+      setErr(c["err_generic"] ?? null);
     } finally { setBusy(false); }
   }
 
@@ -178,29 +178,29 @@ function RegisterDialog({ event, lang, onClose }: { event: PublicEvent | null; l
         {done ? (
           <div className="py-4 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-[color:var(--color-sage)]" />
-            <p className="mt-3 font-serif text-xl">{done === "waitlist" ? c.wlTitle : done === "mail" ? c.mailTitle : c.okTitle}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{done === "waitlist" ? c.wlBody : done === "mail" ? c.mailBody : c.okBody}</p>
-            <button type="button" onClick={onClose} className="mt-5 inline-flex min-h-[44px] items-center rounded-full border border-border px-5 text-sm">{c.close}</button>
+            <p className="mt-3 font-serif text-xl">{done === "waitlist" ? c["wlTitle"] : done === "mail" ? c["mailTitle"] : c["okTitle"]}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{done === "waitlist" ? c["wlBody"] : done === "mail" ? c["mailBody"] : c["okBody"]}</p>
+            <button type="button" onClick={onClose} className="mt-5 inline-flex min-h-[44px] items-center rounded-full border border-border px-5 text-sm">{c["close"]}</button>
           </div>
         ) : (
           <form onSubmit={submit} className="grid gap-4">
-            <label><span className={lab}>{c.name}</span><input name="name" required minLength={2} maxLength={120} autoComplete="name" className={input} /></label>
-            <label><span className={lab}>{c.email}</span><input name="email" type="email" required autoComplete="email" className={input} /></label>
-            <label><span className={lab}>{c.phone}</span><input name="phone" type="tel" autoComplete="tel" maxLength={40} className={input} /></label>
+            <label><span className={lab}>{c["name"]}</span><input name="name" required minLength={2} maxLength={120} autoComplete="name" className={input} /></label>
+            <label><span className={lab}>{c["email"]}</span><input name="email" type="email" required autoComplete="email" className={input} /></label>
+            <label><span className={lab}>{c["phone"]}</span><input name="phone" type="tel" autoComplete="tel" maxLength={40} className={input} /></label>
             <div>
-              <span className={lab}>{c.seats}</span>
+              <span className={lab}>{c["seats"]}</span>
               <div className="mt-1.5 flex items-center gap-3">
                 <button type="button" aria-label="-" onClick={() => setSeats(Math.max(1, seats - 1))} className="grid h-11 w-11 place-items-center rounded-full border border-border"><Minus className="h-4 w-4" /></button>
                 <span className="w-8 text-center font-serif text-2xl tabular-nums" aria-live="polite">{seats}</span>
                 <button type="button" aria-label="+" onClick={() => setSeats(Math.min(maxSeats, seats + 1))} className="grid h-11 w-11 place-items-center rounded-full border border-border"><Plus className="h-4 w-4" /></button>
               </div>
             </div>
-            <label><span className={lab}>{c.note}</span><textarea name="note" rows={2} maxLength={500} className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-[color:var(--color-terracotta)]" /></label>
+            <label><span className={lab}>{c["note"]}</span><textarea name="note" rows={2} maxLength={500} className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-[color:var(--color-terracotta)]" /></label>
             <input type="text" value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-            {paid && <p className="font-serif text-xl text-[color:var(--ink-forest)]">{c.total}: {eur(event.priceCents * seats)}</p>}
+            {paid && <p className="font-serif text-xl text-[color:var(--ink-forest)]">{c["total"]}: {eur(event.priceCents * seats)}</p>}
             {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
             <button type="submit" disabled={busy} className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[color:var(--surface-forest)] px-6 text-[12px] font-semibold uppercase tracking-widest text-[color:var(--color-cream)] hover:bg-[color:var(--color-terracotta)] disabled:opacity-60">
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />} {paid ? c.pay : c.confirm}
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />} {paid ? c["pay"] : c["confirm"]}
             </button>
           </form>
         )}

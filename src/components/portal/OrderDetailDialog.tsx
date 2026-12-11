@@ -100,11 +100,11 @@ export function OrderDetailDialog({
               <h3 className="text-sm font-bold">Bestelregels</h3>
               <ul className="mt-2 divide-y divide-border rounded-md border border-border">
                 {(order.order_items ?? []).map((line: Row) => (
-                  <li key={line.id} className="flex justify-between gap-3 px-3 py-2 text-sm">
+                  <li key={line["id"]} className="flex justify-between gap-3 px-3 py-2 text-sm">
                     <span>
-                      {line.quantity}× {line.products?.title ?? "Product"}
+                      {line["quantity"]}× {line["products"]?.title ?? "Product"}
                     </span>
-                    <span>{money(line.price_at_purchase_cents * line.quantity)}</span>
+                    <span>{money(line["price_at_purchase_cents"] * line["quantity"])}</span>
                   </li>
                 ))}
                 <li className="flex justify-between gap-3 px-3 py-2 text-sm font-semibold">

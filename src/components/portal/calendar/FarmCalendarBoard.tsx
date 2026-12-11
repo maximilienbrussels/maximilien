@@ -174,7 +174,7 @@ export function FarmCalendarBoard(props: Props) {
 
   const shared = {
     plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
-    locale,
+    ...(locale !== undefined ? { locale } : {}),
     firstDay: 1,
     height: "auto" as const,
     nowIndicator: true,

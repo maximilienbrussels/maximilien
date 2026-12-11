@@ -180,7 +180,12 @@ export function AdminCoPilot({ embedded = false }: { embedded?: boolean } = {}) 
       setMessages((prev) =>
         prev.map((m) =>
           m.id === msgId
-            ? { ...m, actions: m.actions?.map((a) => (a.id === action.id ? { ...a, undone: true } : a)) }
+            ? {
+                ...m,
+                ...(m.actions !== undefined
+                  ? { actions: m.actions.map((a) => (a.id === action.id ? { ...a, undone: true } : a)) }
+                  : {}),
+              }
             : m,
         ),
       );
@@ -199,7 +204,12 @@ export function AdminCoPilot({ embedded = false }: { embedded?: boolean } = {}) 
       setMessages((prev) =>
         prev.map((m) =>
           m.id === msgId
-            ? { ...m, actions: m.actions?.map((a) => (a.id === action.id ? { ...a, testMailSent: true } : a)) }
+            ? {
+                ...m,
+                ...(m.actions !== undefined
+                  ? { actions: m.actions.map((a) => (a.id === action.id ? { ...a, testMailSent: true } : a)) }
+                  : {}),
+              }
             : m,
         ),
       );
