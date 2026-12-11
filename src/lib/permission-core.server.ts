@@ -353,7 +353,7 @@ export function mfaDone(context: Pick<PermissionContext, "claims">): boolean {
   const claims = context.claims as { mfa?: unknown; mfa_at?: unknown } | undefined;
   if (claims?.mfa !== true) return false;
   const at = Number(claims.mfa_at);
-  if (!Number.isFinite(at)) return false;
+  if (!Number.isFinite(at) || at <= 0 || at > Date.now() / 1000) return false;
   return Date.now() / 1000 - at <= MFA_MAX_AGE_SECONDS;
 }
 

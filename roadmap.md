@@ -6,7 +6,7 @@
 - [ ] Complete Wallet/Hoefjes: official badges, seasonal passes, post-scan sync, rotating QR, admin corrections and ticket/loyalty separation.
 - [ ] Complete French worksheets, the public HTML sitemap and ROUT structured-data checks.
 - [ ] Move speech transcription/synthesis to the chosen direct provider and verify it with credentials.
-- [ ] Confirm whether the target architecture keeps Cloud auth/database or restores the documented Neon/custom-auth design. (Cloud remains unchanged pending answer.)
+- [x] Target confirmed: restore own Neon accounts and original login methods, preserving security fixes.
 - [x] Clone and inspect the GitHub source without executing it.
 - [x] Record detected capabilities in the migration ledger.
 - [x] Enable Lovable Cloud and preserve generated integration files.
@@ -21,4 +21,4 @@
 - [ ] Rebuild MFA and passkeys for Cloud; legacy custom-token versions are disabled.
 - [ ] Hand off missing application/user record exports and retained-provider credentials.
 
-- [ ] Inloggen herstellen: originele 6 aanmeldopties terug + Google 404 oplossen (wacht op keuze gebruiker)
+- [ ] Inloggen herstellen: eigen Neon-accounts, versleutelde sessiecookie, oorspronkelijke aanmeldopties en tweede stap; controle en ontbrekende providerinstellingen.

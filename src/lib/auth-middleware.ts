@@ -1,19 +1,14 @@
 import { createMiddleware } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { DataClient } from "@/lib/db-types";
+import type { DataClient } from "./db-types";
 
-/**
- * Imported server functions keep their original middleware and data-client
- * shape, while identity and row-level access are enforced by Lovable Cloud.
- */
+/** Every call verifies persisted identity; there is no Cloud/local identity split. */
 export const requireAuth = createMiddleware({ type: "function" })
-  .middleware([requireSupabaseAuth])
-  .server(async ({ next, context }) => {
-    return next({
-      context: {
-        supabase: context.supabase as unknown as DataClient,
-        userId: context.userId,
-        claims: context.claims,
-      },
-    });
+  .server(async ({ next }) => {
+    const { requireOwnSession } = await import("./own-session.server");
+    const { claims, user } = await requireOwnSession();
+    const { scopedDataClient } = await import("./own-data.server");
+    return next({ context: {
+      userId: user.id, claims,
+      supabase: scopedDataClient(user.id, claims) as DataClient,
+    } });
   });

@@ -122,13 +122,14 @@ export async function completeIdentityLink(
     return new Response(null, { status: 302, headers });
   };
 
-  const token = readCookie(request, SESSION_COOKIE);
-  if (!token) return finish(`linkerror=${provider}:sessie`);
 
   let userId: string;
   try {
     const auth = await import("./local-auth.server");
-    const claims = (await auth.verifySession(token)) as { sub?: string };
+    const { requireOwnSession } = await import("./own-session.server");
+    const { claims } = await requireOwnSession(request);
+    const { mfaDone } = await import("./permission-core.server");
+    if (!mfaDone({ claims }) || Date.now() / 1000 - Number(claims["mfa_at"]) > 300) throw new Error("bevestig opnieuw je identiteit");
     if (!claims?.sub) throw new Error("geen sub");
     userId = String(claims.sub);
   } catch {
@@ -154,24 +155,21 @@ export async function completeIdentityLink(
   return finish(`linked=${provider}`);
 }
 
-/** Werkt de gebruiker bij, zet de sessiecookie en stuurt door. */
-export async function completeSocialLogin(
-  _request: Request,
-  _provider: SocialProvider,
-  _profile: SocialProfile,
-  _next: string,
-): Promise<Response> {
-  return new Response("Deze aanmeldingsroute is vervangen. Gebruik de aanmeldpagina.", {
-    status: 410,
-    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
-  });
+/** Validated identity -> local account -> one encrypted HttpOnly session. */
+export async function completeSocialLogin(request: Request, provider: SocialProvider, profile: SocialProfile, next: string): Promise<Response> {
+  if (!profile.subject) throw new Error("De aanbieder gaf geen account-id terug.");
+  const result = await upsertSocialUser(profile, provider);
+  return issueSessionRedirect(request, result.user, result.role, next);
 }
 
-/** Ondertekent de sessie, zet de cookie en stuurt door (gedeeld door alle aanbieders). */
-export async function issueSessionRedirect(..._args: unknown[]): Promise<Response> {
-  return new Response("Deze aanmeldingsroute is vervangen. Gebruik de aanmeldpagina.", {
-    status: 410,
-    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
-  });
+export async function issueSessionRedirect(request: Request, user: import("./local-auth.server").AppUser, role: string, next: string, extraCookie?: string): Promise<Response> {
+  const { signSession } = await import("./local-auth.server");
+  const { publishSession } = await import("./own-session.server");
+  await publishSession(await signSession(user));
+  const origin = siteOrigin(request);
+  const target = oauthLandingPath(next && isSafePath(next) ? next : "", await resolveRole(user.email, role), origin);
+  const headers = new Headers({ Location: new URL(target, origin).toString(), "Cache-Control": "private, no-store" });
+  headers.append("Set-Cookie", cookieHeader(OAUTH_STATE_COOKIE, "", { maxAge: 0, secure: origin.startsWith("https://") }));
+  if (extraCookie) headers.append("Set-Cookie", cookieHeader(extraCookie, "", { maxAge: 0, secure: origin.startsWith("https://") }));
+  return new Response(null, { status: 302, headers });
 }
-

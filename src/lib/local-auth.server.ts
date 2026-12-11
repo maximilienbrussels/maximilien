@@ -61,58 +61,14 @@ function jwtSecret(): Uint8Array {
   return new TextEncoder().encode(raw);
 }
 
-let schemaReady: Promise<boolean> | null = null;
-
-/** Maakt de auth-tabellen aan wanneer ze nog niet bestaan. */
-export function ensureAuthSchema(): Promise<boolean> {
-  if (!hasDatabase()) return Promise.resolve(false);
-  if (!schemaReady) {
-    schemaReady = (async () => {
-      try {
-        await db()`
-          create table if not exists public.app_users (
-            id uuid primary key default gen_random_uuid(),
-            email text not null,
-            password_hash text,
-            name text,
-            avatar_url text,
-            email_verified_at timestamptz,
-            last_login_at timestamptz,
-            created_at timestamptz not null default now(),
-            updated_at timestamptz not null default now()
-          )`;
-        await db()`
-          create unique index if not exists app_users_email_key on public.app_users (lower(email))`;
-        await db()`
-          create table if not exists public.app_auth_tokens (
-            token text primary key,
-            kind text not null,
-            email text not null,
-            user_id uuid references public.app_users (id) on delete cascade,
-            redirect_to text,
-            expires_at timestamptz not null,
-            used_at timestamptz,
-            created_at timestamptz not null default now()
-          )`;
-        // Sessies intrekken: een teller per account (alle sessies) en een
-        // lijst van afgemelde tokens (één sessie).
-        await db()`
-          alter table public.app_users
-            add column if not exists session_version integer not null default 0`;
-        await db()`
-          create table if not exists public.app_revoked_sessions (
-            jti text primary key,
-            expires_at timestamptz not null
-          )`;
-        return true;
-      } catch (error) {
-        console.error("[auth] tabellen aanmaken mislukt:", error);
-        schemaReady = null;
-        return false;
-      }
-    })();
-  }
-  return schemaReady;
+/** Security tables are installed by migrations, never by a sign-in request. */
+export async function ensureAuthSchema(): Promise<boolean> {
+  if (!hasDatabase()) return false;
+  try {
+    await db()`select session_version from public.app_users limit 1`;
+    await db()`select jti from public.app_revoked_sessions limit 1`;
+    return true;
+  } catch { return false; }
 }
 
 type UserRow = {
@@ -261,7 +217,7 @@ export async function verifyPasswordById(userId: string, password: string): Prom
 
 /** Maakt alle sessies van een account ongeldig (bv. na een beveiligingswijziging). */
 export async function revokeAllSessions(userId: string): Promise<void> {
-  if (!(await ensureAuthSchema())) return;
+  if (!(await ensureAuthSchema())) throw new Error("De accountdatabank is tijdelijk niet beschikbaar.");
   await db()`update public.app_users
                 set session_version = session_version + 1, updated_at = now()
               where id = ${userId}`;
@@ -280,7 +236,7 @@ export async function confirmMailbox(
   userId: string,
   options: { keepPassword: boolean },
 ): Promise<void> {
-  if (!(await ensureAuthSchema())) return;
+  if (!(await ensureAuthSchema())) throw new Error("De accountdatabank is tijdelijk niet beschikbaar.");
   if (options.keepPassword) {
     await markEmailVerified(userId);
     return;
@@ -313,7 +269,7 @@ export async function updateProfile(
   userId: string,
   patch: { name?: string | null; avatarUrl?: string | null },
 ): Promise<void> {
-  if (!(await ensureAuthSchema())) return;
+  if (!(await ensureAuthSchema())) throw new Error("De accountdatabank is tijdelijk niet beschikbaar.");
   await db()`update public.app_users
                 set name = coalesce(${patch.name ?? null}, name),
                     avatar_url = coalesce(${patch.avatarUrl ?? null}, avatar_url),
@@ -331,12 +287,13 @@ export async function markEmailVerified(userId: string): Promise<void> {
 
 /** Huidige sessieteller van een account (0 wanneer onbekend). */
 async function currentSessionVersion(userId: string): Promise<number> {
-  if (!(await ensureAuthSchema())) return 0;
+  if (!(await ensureAuthSchema())) throw new Error("De accountdatabank is tijdelijk niet beschikbaar.");
   const rows = (await db()`
     select session_version from public.app_users where id = ${userId} limit 1`) as {
     session_version: number | null;
   }[];
-  return Number(rows[0]?.session_version ?? 0);
+  if (!rows[0]) throw new Error("Je account werd niet gevonden.");
+  return Number(rows[0].session_version ?? 0);
 }
 
 /**
@@ -376,21 +333,13 @@ export async function verifySession(token: string): Promise<SessionClaims> {
     issuer: "maximilien",
     algorithms: ["HS256"],
   });
-  if (!payload.sub) throw new Error("token zonder subject");
+  if (!payload.sub || !/^[0-9a-f-]{36}$/i.test(payload.sub) || !payload.jti) throw new Error("ongeldige sessie");
   return payload as SessionClaims;
 }
 
 export type SessionState = "active" | "revoked" | "unknown";
 
-/** Korte cache van geldige sessies per serverinstantie (enkel positieve uitkomsten). */
-const SESSION_CACHE_MS = 15_000;
-const activeSessions = new Map<string, { userId: string; until: number }>();
-
-function forgetSessionState(userId: string) {
-  for (const [key, entry] of activeSessions) {
-    if (entry.userId === userId) activeSessions.delete(key);
-  }
-}
+function forgetSessionState(_userId: string) {}
 
 /**
  * Is deze (al op handtekening gecontroleerde) sessie nog geldig? Ingetrokken
@@ -402,9 +351,6 @@ export async function sessionState(claims: SessionClaims): Promise<SessionState>
   const userId = String(claims.sub);
   const jti = typeof claims["jti"] === "string" ? (claims["jti"] as string) : "";
   const sv = Number(claims["sv"] ?? 0);
-  const key = `${userId}|${sv}|${jti}`;
-  const cached = activeSessions.get(key);
-  if (cached && cached.until > Date.now()) return "active";
   try {
     if (!(await ensureAuthSchema())) return "unknown";
     const rows = (await db()`
@@ -416,8 +362,6 @@ export async function sessionState(claims: SessionClaims): Promise<SessionState>
     const row = rows[0];
     if (!row) return "revoked";
     if (Number(row.session_version ?? 0) !== sv || row.revoked === true) return "revoked";
-    if (activeSessions.size > 5000) activeSessions.clear();
-    activeSessions.set(key, { userId, until: Date.now() + SESSION_CACHE_MS });
     return "active";
   } catch (error) {
     console.error("[auth] sessiestatus opvragen mislukt:", error);
@@ -439,7 +383,7 @@ export async function revokeSessionToken(token: string): Promise<void> {
     await revokeAllSessions(String(claims.sub));
     return;
   }
-  if (!(await ensureAuthSchema())) return;
+  if (!(await ensureAuthSchema())) throw new Error("De accountdatabank is tijdelijk niet beschikbaar.");
   const exp = new Date(Number(claims["exp"] ?? 0) * 1000).toISOString();
   await db()`
     insert into public.app_revoked_sessions (jti, expires_at)
@@ -545,7 +489,7 @@ export async function mintLoginCode(email: string, ttlSeconds = 900): Promise<st
 
 /** Maakt alle openstaande inlogcodes voor een adres ongeldig (na te veel foute pogingen). */
 export async function invalidateLoginCodes(email: string): Promise<void> {
-  if (!(await ensureAuthSchema())) return;
+  if (!(await ensureAuthSchema())) throw new Error("De accountdatabank is tijdelijk niet beschikbaar.");
   await db()`delete from public.app_auth_tokens
               where lower(email) = ${normalizeEmail(email)} and kind = 'code'`;
 }

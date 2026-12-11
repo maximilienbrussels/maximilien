@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import type { OAuthProvider } from "@/components/auth/oauth-providers";
 import { safeRedirectPath } from "@/lib/redirect";
-import { lovable } from "@/integrations/lovable/index";
+
 
 export type ProviderState = {
   id: OAuthProvider;
@@ -59,33 +59,12 @@ export function useConfiguredProviders(): {
   };
 }
 
-/** Starts a supported managed Cloud provider; legacy custom providers are disabled. */
-export function startOAuth(
-  provider: OAuthProvider,
-  next: string,
-  _instance?: string,
-  _options?: { link?: boolean },
-) {
-  const destination = safeRedirectPath(next);
-  if (provider === "google") {
-    void (async () => {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
-      });
-      if (result.error) throw result.error;
-      if (!result.redirected) window.location.assign(destination);
-    })().catch(() => {
-      const url = new URL(window.location.href);
-      url.searchParams.set("error", "oauth_failed");
-      url.searchParams.set("provider", "google");
-      window.location.assign(url);
-    });
-    return;
-  }
-
-  const url = new URL(window.location.href);
-  url.searchParams.set("error", "oauth_failed");
-  url.searchParams.set("reason", "provider-niet-ondersteund");
-  url.searchParams.set("provider", provider);
-  window.location.assign(url);
+/** Uses the original same-origin provider routes, never the managed OAuth broker. */
+export function startOAuth(provider: OAuthProvider, next: string, instance?: string, options?: { link?: boolean }) {
+  if (!["google", "github", "mastodon", "bluesky", "rout"].includes(provider)) return;
+  const url = new URL(`/api/auth/${provider}`, window.location.origin);
+  url.searchParams.set("next", safeRedirectPath(next));
+  if (instance) url.searchParams.set(provider === "bluesky" ? "handle" : "instance", instance);
+  if (options?.link) url.searchParams.set("link", "1");
+  window.location.assign(url.toString());
 }

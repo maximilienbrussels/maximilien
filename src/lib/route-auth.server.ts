@@ -9,19 +9,10 @@ export type RouteAuth = { userId: string; email: string | null };
 export async function requireRouteAuth(
   request: Request,
 ): Promise<{ auth: RouteAuth } | { response: Response }> {
-  const header = request.headers.get("authorization");
-  if (!header?.startsWith("Bearer ")) {
-    return { response: Response.json({ error: "Niet aangemeld." }, { status: 401 }) };
-  }
   try {
-    const { verifyAuthToken } = await import("@/lib/neon-data.server");
-    const claims = (await verifyAuthToken(header.slice(7).trim())) as {
-      sub?: string;
-      userId?: string;
-      email?: string | null;
-    };
-    const userId = claims.sub ?? claims.userId ?? "";
-    return { auth: { userId, email: claims.email ?? null } };
+    const { requireOwnSession } = await import("./own-session.server");
+    const { user } = await requireOwnSession(request);
+    return { auth: { userId: user.id, email: user.email } };
   } catch {
     return { response: Response.json({ error: "Je sessie is verlopen." }, { status: 401 }) };
   }
@@ -31,14 +22,10 @@ export async function requireRouteAuth(
 export async function requireRouteAdmin(
   request: Request,
 ): Promise<{ auth: RouteAuth } | { response: Response }> {
-  const header = request.headers.get("authorization");
-  if (!header?.startsWith("Bearer ")) {
-    return { response: Response.json({ error: "Niet aangemeld." }, { status: 401 }) };
-  }
   let claims: Record<string, unknown>;
   try {
-    const { verifyAuthToken } = await import("@/lib/neon-data.server");
-    claims = (await verifyAuthToken(header.slice(7).trim())) as Record<string, unknown>;
+    const { requireOwnSession } = await import("./own-session.server");
+    claims = (await requireOwnSession(request)).claims;
   } catch {
     return { response: Response.json({ error: "Je sessie is verlopen." }, { status: 401 }) };
   }

@@ -56,6 +56,7 @@ export const Route = createFileRoute("/api/auth/google")({
         authUrl.searchParams.set("response_type", "code");
         authUrl.searchParams.set("scope", wantsCalendar ? GOOGLE_CALENDAR_SCOPES : GOOGLE_LOGIN_SCOPES);
         authUrl.searchParams.set("state", state);
+        authUrl.searchParams.set("nonce", nonce);
         if (wantsCalendar) {
           // Offline + consent: alleen zo geeft Google een refresh_token terug,
           // dat we nodig hebben om de agenda te blijven synchroniseren.

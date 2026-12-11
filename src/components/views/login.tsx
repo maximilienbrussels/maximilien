@@ -13,6 +13,8 @@ import {
 import { startOAuth, useConfiguredProviders } from "@/lib/oauth-status";
 import { MastodonInstanceDialog } from "@/components/auth/MastodonInstanceDialog";
 import { BlueskyHandleDialog } from "@/components/auth/BlueskyHandleDialog";
+import { startPasskeyLogin, finishPasskeyLogin } from "@/lib/webauthn.functions";
+import { useServerFn } from "@tanstack/react-start";
 import { isPasskeySupported } from "@/lib/auth/passkey";
 import {
   Tooltip,
@@ -182,6 +184,8 @@ const LOGIN_COPY = {
 
 export function LoginPage() {
   const router = useRouter();
+  const beginPasskey = useServerFn(startPasskeyLogin);
+  const finishPasskey = useServerFn(finishPasskeyLogin);
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as z.infer<typeof searchSchema>;
   const { t, lang } = useT();
@@ -339,8 +343,18 @@ export function LoginPage() {
 
 
 
-  function handlePasskey() {
-    toast.info("Passkeys worden na de accountmigratie opnieuw ingeschakeld. Gebruik je e-mailadres of wachtwoord.");
+  async function handlePasskey() {
+    setLoading("passkey");
+    try {
+      const options = await beginPasskey({ data: {} });
+      const { startAuthentication } = await import("@simplewebauthn/browser");
+      const response = await startAuthentication({ optionsJSON: options });
+      await finishPasskey({ data: { response: response as unknown as Record<string, unknown> } });
+      await supabase.auth.setSession("cookie-session");
+      await afterAuth();
+    } catch (error) {
+      if (!(error instanceof Error && ["NotAllowedError", "AbortError"].includes(error.name))) toast.error(error instanceof Error ? error.message : c.passkeyNone);
+    } finally { setLoading(null); }
   }
 
   async function handlePassword(e: React.FormEvent) {
@@ -396,18 +410,18 @@ export function LoginPage() {
               {/* Primaire methode: sociale login — minimalistische ronde icoonknoppen */}
               {(() => {
                 const providers = OAUTH_PROVIDERS.filter(
-                  (p) => configuredProviders.includes(p.id) && !unavailable.includes(p.id),
+                  (p) => ["google", "github", "mastodon", "bluesky", "rout"].includes(p.id),
                 );
                 return providers.length ? (
                   <>
-                    <div className="flex justify-center gap-4">
+                    <div className="flex flex-wrap justify-center gap-3">
                       {providers.map(({ id, label, Icon }) => (
                         <button
                           key={id}
                           type="button"
                           aria-label={`${c.oauth} ${label}`}
-                          title={`${c.oauth} ${label}`}
-                          disabled={busy}
+                          title={configuredProviders.includes(id) ? `${c.oauth} ${label}` : `${label}: nog niet ingesteld`}
+                          disabled={busy || !configuredProviders.includes(id)}
                           onClick={() => handleOAuth(id)}
                           className="grid size-14 place-items-center rounded-full border border-border bg-card text-foreground shadow-sm transition-all duration-200 hover:scale-105 hover:border-primary hover:shadow-md active:scale-95 disabled:pointer-events-none disabled:opacity-60"
                         >

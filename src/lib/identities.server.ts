@@ -56,19 +56,19 @@ export async function recordIdentity(
   subject?: string | null,
   email?: string | null,
 ): Promise<void> {
-  if (!(await ensureIdentitySchema())) return;
-  try {
-    await db()`
-      insert into public.app_user_identities (user_id, provider, instance, subject, email, last_used_at)
-      values (${userId}, ${provider}, ${instance ?? null}, ${subject ?? null}, ${email ?? null}, now())
-      on conflict (user_id, provider) do update set
-        instance = coalesce(excluded.instance, public.app_user_identities.instance),
-        subject = coalesce(excluded.subject, public.app_user_identities.subject),
-        email = coalesce(excluded.email, public.app_user_identities.email),
-        last_used_at = now()`;
-  } catch (error) {
-    console.error("[identities] koppelen mislukt:", provider, error);
-  }
+  if (!(await ensureIdentitySchema())) throw new Error("Accountkoppelingen zijn tijdelijk niet beschikbaar.");
+  const rows = await db()`
+    insert into public.app_user_identities (user_id, provider, instance, subject, email, last_used_at)
+    values (${userId}, ${provider}, ${instance ?? null}, ${subject ?? null}, ${email ?? null}, now())
+    on conflict (user_id, provider) do update set
+      instance = coalesce(excluded.instance, public.app_user_identities.instance),
+      subject = coalesce(excluded.subject, public.app_user_identities.subject),
+      email = coalesce(excluded.email, public.app_user_identities.email), last_used_at = now()
+    where public.app_user_identities.subject is null or excluded.subject is null
+       or public.app_user_identities.subject = excluded.subject
+    returning id`;
+  if (!rows.length) throw new Error("Deze aanbieder is al aan een ander account gekoppeld.");
+
 }
 
 /**
@@ -81,17 +81,10 @@ export async function findUserIdByIdentity(
   subject: string | null | undefined,
 ): Promise<string | null> {
   if (!subject) return null;
-  if (!(await ensureIdentitySchema())) return null;
-  try {
-    const rows = (await db()`
-      select user_id from public.app_user_identities
-       where provider = ${provider} and subject = ${subject}
-       limit 1`) as { user_id: string }[];
-    return rows[0] ? String(rows[0].user_id) : null;
-  } catch (error) {
-    console.error("[identities] opzoeken mislukt:", provider, error);
-    return null;
-  }
+  if (!(await ensureIdentitySchema())) throw new Error("Accountkoppelingen zijn tijdelijk niet beschikbaar.");
+  const rows = await db()`select user_id from public.app_user_identities where provider = ${provider} and subject = ${subject} limit 1` as { user_id: string }[];
+  return rows[0] ? String(rows[0].user_id) : null;
+
 }
 
 export type IdentityRow = { provider: IdentityProvider; instance: string | null };

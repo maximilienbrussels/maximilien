@@ -68,24 +68,13 @@ export async function exchangeGithubCode(code: string, request: Request): Promis
     avatar_url?: string | null;
   };
 
-  let email = profile.email ?? "";
-  let verified = true;
-  if (!email) {
-    const mailRes = await fetch("https://api.github.com/user/emails", { headers });
-    if (mailRes.ok) {
-      const mails = (await mailRes.json()) as {
-        email: string;
-        primary: boolean;
-        verified: boolean;
-      }[];
-      const chosen = mails.find((m) => m.primary && m.verified) ?? mails.find((m) => m.verified);
-      if (chosen) {
-        email = chosen.email;
-        verified = chosen.verified;
-      }
-    }
-  }
-  if (!email) throw new Error("GitHub gaf geen e-mailadres terug.");
+  const mailRes = await fetch("https://api.github.com/user/emails", { headers });
+  if (!mailRes.ok) throw new Error("GitHub kon het e-mailadres niet bevestigen.");
+  const mails = await mailRes.json() as { email: string; primary: boolean; verified: boolean }[];
+  const chosen = mails.find((m) => m.primary && m.verified) ?? mails.find((m) => m.verified);
+  const email = chosen?.email ?? "";
+  const verified = chosen?.verified === true;
+  if (!email || !verified || profile.id == null) throw new Error("GitHub gaf geen bevestigd account terug.");
 
   return {
     email: normalizeEmail(email),
@@ -141,11 +130,18 @@ export async function upsertSocialUser(
     throw new Error("De gebruikersdatabank is tijdelijk niet bereikbaar.");
   }
   // Een geslaagde OAuth-login bevestigt het account: e-mailadres is bevestigd.
-  const verifiedAt = new Date().toISOString();
+  if (!profile.subject) throw new Error("De aanbieder gaf geen account-id terug.");
+  const verifiedAt = profile.emailVerified ? new Date().toISOString() : null;
   // Eerst op het onveranderlijke account-id van de aanbieder: zo blijft het
   // interne UUID (en dus alle data) behouden, ook als het e-mailadres wijzigt.
   const { findUserIdByIdentity } = await import("./identities.server");
   const linkedId = await findUserIdByIdentity(provider, profile.subject);
+  if (!linkedId && !profile.emailVerified) {
+    // Federated handles are not mailbox proof; never merge by a recycled handle.
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${provider}:${profile.subject}`));
+    const id = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+    profile = { ...profile, email: `${id}@identity.invalid` };
+  }
   const existing = (linkedId
     ? await db()`
         select id, email, name, avatar_url, email_verified_at, role
@@ -159,7 +155,7 @@ export async function upsertSocialUser(
   if (existing[0]) {
     // Onbevestigd account dat enkel op e-mailadres overeenkomt: een eerder
     // gekozen wachtwoord kan van iemand anders zijn en vervalt.
-    if (!linkedId && !existing[0].email_verified_at) {
+    if (!linkedId && profile.emailVerified && !existing[0].email_verified_at) {
       const { confirmMailbox } = await import("./local-auth.server");
       await confirmMailbox(String(existing[0].id), { keepPassword: false });
     }
