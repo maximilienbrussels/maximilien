@@ -1,7 +1,6 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachAuthToken } from "@/lib/auth-token-attacher";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -30,8 +29,6 @@ export const startInstance = createStart(() => ({
   // Render route components only in the browser. API handlers and server
   // functions remain server-side and continue to work normally.
   defaultSsr: false,
-  // Keep imported sessions working during the migration; a Cloud session, when
-  // present, is attached last and becomes the bearer token seen by the server.
-  functionMiddleware: [attachAuthToken, attachSupabaseAuth],
+  functionMiddleware: [attachSupabaseAuth],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

@@ -1,17 +1,12 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
-import { verifyLoginCode } from "@/lib/auth-email.functions";
-import { applySession } from "@/lib/neon-auth-compat";
+import { neonSupabaseCompat as supabase } from "@/lib/neon-auth-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-/**
- * Invoerveld voor de 6-cijferige code uit de inlogmail. Bij een geldige code
- * geeft de server de verificatie-URL terug; daar haalt de browser de sessie op.
- */
+/** Verifies a six-digit Cloud email code and keeps the imported form design. */
 export function LoginCodeForm({
   email,
   next,
@@ -21,7 +16,6 @@ export function LoginCodeForm({
   next?: string;
   className?: string;
 }) {
-  const verify = useServerFn(verifyLoginCode);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -33,13 +27,10 @@ export function LoginCodeForm({
     }
     setBusy(true);
     try {
-      const res = (await verify({ data: { email, code, next } })) as {
-        token: string;
-        user: Parameters<typeof applySession>[1];
-        next: string;
-      };
-      applySession(res.token, res.user);
-      window.location.replace(res.next || next || "/account");
+      const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+      if (error) throw error;
+      const destination = next?.startsWith("/") && !next.startsWith("//") ? next : "/account";
+      window.location.replace(destination);
     } catch (err) {
       toast.error(
         err instanceof Error && err.message

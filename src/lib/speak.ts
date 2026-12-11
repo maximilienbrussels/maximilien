@@ -72,8 +72,9 @@ export async function speakText(text: string): Promise<void> {
     sources.push(source);
   };
 
-  const { readSessionToken } = await import("@/lib/neon-auth-compat");
-  const token = readSessionToken();
+  const { neonSupabaseCompat } = await import("@/lib/neon-auth-compat");
+  const { data: authData } = await neonSupabaseCompat.auth.getSession();
+  const token = authData.session?.access_token;
   if (!token) {
     cleanup();
     throw new Error("speak-login");

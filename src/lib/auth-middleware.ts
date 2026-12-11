@@ -1,32 +1,19 @@
 import { createMiddleware } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { DataClient } from "@/lib/db-types";
 
 /**
- * Vereist een ingelogde gebruiker voor een server function.
- *
- * De token is een door onszelf ondertekende JWT (zie local-auth.server.ts).
- * Zet in de context:
- *  - `supabase`: databaseclient ZONDER RLS — de handler controleert zelf
- *    rechten en eigenaarschap;
- *  - `userId` en `claims`: identiteit uit de gevalideerde token.
+ * Imported server functions keep their original middleware and data-client
+ * shape, while identity and row-level access are enforced by Lovable Cloud.
  */
-export const requireAuth = createMiddleware({ type: "function" }).server(async ({ next }) => {
-  const request = getRequest();
-  const header = request?.headers?.get("authorization");
-  if (!header || !header.startsWith("Bearer ")) {
-    throw new Error("Je bent niet (meer) aangemeld. Log opnieuw in.");
-  }
-  const token = header.slice("Bearer ".length).trim();
-  if (!token) throw new Error("Je bent niet (meer) aangemeld. Log opnieuw in.");
-
-  const { verifyAuthToken, dataApiClient } = await import("./neon-data.server");
-  const claims = await verifyAuthToken(token);
-
-  return next({
-    context: {
-      supabase: dataApiClient(token),
-      userId: String(claims.sub),
-      claims,
-    },
+export const requireAuth = createMiddleware({ type: "function" })
+  .middleware([requireSupabaseAuth])
+  .server(async ({ next, context }) => {
+    return next({
+      context: {
+        supabase: context.supabase as unknown as DataClient,
+        userId: context.userId,
+        claims: context.claims,
+      },
+    });
   });
-});
