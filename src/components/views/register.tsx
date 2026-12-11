@@ -9,8 +9,6 @@ import { deepTx } from "@/lib/i18n-extra";
 import { toast } from "sonner";
 import { friendlyAuthError } from "@/lib/auth-errors";
 import { peekRedirect, safeRedirectPath, stashRedirect } from "@/lib/redirect";
-import { useServerFn } from "@tanstack/react-start";
-import { registerAccount } from "@/lib/auth-email.functions";
 import { neonSupabaseCompat as supabase } from "@/lib/neon-auth-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -134,7 +132,6 @@ export function RegisterPage() {
   const { available: configuredProviders } = useConfiguredProviders();
   const [sent, setSent] = useState(false);
   const [magicFallback, setMagicFallback] = useState(false);
-  const createAccount = useServerFn(registerAccount);
 
   async function handleSignUp(e: React.FormEvent) {
     e.preventDefault();
@@ -142,17 +139,19 @@ export function RegisterPage() {
     setLoading("email");
     try {
       stashRedirect(redirectTo);
-      // Het account wordt server-side aangemaakt, zodat de bevestigingsmail in
-      // onze eigen huisstijl vertrekt via de SMTP-server van de boerderij.
-      const res = await createAccount({ data: { email, password, naam: fullName, lang } });
-      const zonderMail = res?.mode === "password";
-      setMagicFallback(zonderMail);
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName, first_name: voornaam.trim(), last_name: achternaam.trim() },
+          emailRedirectTo: `${window.location.origin}/bevestigen?next=${encodeURIComponent(redirectTo)}`,
+        },
+      });
+      if (error) throw error;
+      const directSession = Boolean(data.session);
+      setMagicFallback(directSession);
       setSent(true);
-      toast.success(
-        zonderMail
-          ? rc.passwordReady
-          : rc.confirmationSent,
-      );
+      toast.success(directSession ? rc.passwordReady : rc.confirmationSent);
     } catch (err) {
       toast.error(friendlyAuthError(err instanceof Error ? err.message : rc.failed));
     } finally {

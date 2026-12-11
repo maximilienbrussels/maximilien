@@ -1,15 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
-import { resolveLoginLink } from "@/lib/auth-email.functions";
-import { applySession } from "@/lib/neon-auth-compat";
+import { neonSupabaseCompat as supabase } from "@/lib/neon-auth-compat";
 import { Button } from "@/components/ui/button";
 import { MLogo } from "@/components/MLogo";
 
 const searchSchema = z.object({
+  code: z.string().optional(),
   token: z.string().optional(),
+  token_hash: z.string().optional(),
+  type: z.string().optional(),
   next: z.string().optional(),
 });
 
@@ -19,10 +20,7 @@ export const Route = createFileRoute("/inloglink")({
   head: () => ({
     meta: [
       { title: "Inloglink — Maximilien" },
-      {
-        name: "description",
-        content: "We bevestigen je eenmalige inloglink en brengen je naar je account.",
-      },
+      { name: "description", content: "We bevestigen je eenmalige inloglink en brengen je naar je account." },
       { property: "og:title", content: "Inloglink — Maximilien" },
       { property: "og:description", content: "Je eenmalige inloglink wordt bevestigd." },
       { property: "og:type", content: "website" },
@@ -33,34 +31,31 @@ export const Route = createFileRoute("/inloglink")({
   component: LoginLinkPage,
 });
 
-type LinkResult = { token: string; user: Parameters<typeof applySession>[1]; next: string };
-/** Eén verzilvering per token, ook als het effect twee keer draait. */
-const redemptions = new Map<string, Promise<LinkResult>>();
-
 function LoginLinkPage() {
-  const { token, next } = Route.useSearch();
-  const resolve = useServerFn(resolveLoginLink);
+  const { code, token, token_hash: tokenHash, type, next } = Route.useSearch();
   const [error, setError] = useState<string | null>(null);
+  const ran = useRef(false);
 
   useEffect(() => {
-    let active = true;
-    if (!token) {
-      setError("Deze inloglink is onvolledig. Vraag een nieuwe link aan.");
-      return;
-    }
+    if (ran.current) return;
+    ran.current = true;
     void (async () => {
       try {
-        let pending = redemptions.get(token);
-        if (!pending) {
-          pending = resolve({ data: { token, next } }) as Promise<LinkResult>;
-          redemptions.set(token, pending);
+        if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeError) throw exchangeError;
+        } else {
+          const credential = tokenHash ?? token;
+          if (!credential) throw new Error("Deze inloglink is onvolledig. Vraag een nieuwe link aan.");
+          const { error: verifyError } = await supabase.auth.verifyOtp({
+            token_hash: credential,
+            type: type === "recovery" ? "recovery" : "magiclink",
+          });
+          if (verifyError) throw verifyError;
         }
-        const res = await pending;
-        if (!active) return;
-        applySession(res.token, res.user);
-        window.location.replace(res.next || "/account");
+        const destination = next?.startsWith("/") && !next.startsWith("//") ? next : "/account";
+        window.location.replace(destination);
       } catch (err) {
-        if (!active) return;
         setError(
           err instanceof Error && err.message
             ? err.message
@@ -68,10 +63,7 @@ function LoginLinkPage() {
         );
       }
     })();
-    return () => {
-      active = false;
-    };
-  }, [token, next]);
+  }, [code, token, tokenHash, type, next]);
 
   return (
     <main className="grid min-h-screen place-items-center bg-[color:var(--surface-page)] px-4 py-10">

@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ? { data: null }
       : await sb
           .from("profiles")
-          .select("first_name, last_name, full_name, email, role, hoefjes_balance, avatar_url")
+          .select("first_name, last_name, full_name, email, hoefjes_balance, avatar_url")
           .eq("id", authUser.id)
           .maybeSingle();
     if (data) {
@@ -56,10 +56,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ...base,
         name: combineName(data.first_name, data.last_name, data.full_name) ?? base.name,
         email: data.email ?? base.email,
-        role: data.role ?? base.role,
         hoefjes: data.hoefjes_balance ?? 0,
         avatarUrl: data.avatar_url ?? base.avatarUrl,
       };
+    }
+    if (sb) {
+      const { data: roles } = await sb.from("user_roles").select("role").eq("user_id", authUser.id);
+      const role = roles?.find((row) => typeof row.role === "string")?.role;
+      if (role) base = { ...base, role };
     }
     setUser(base);
   }

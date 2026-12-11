@@ -11,6 +11,15 @@ import type { QueryBuilder } from "@/lib/db-types";
 
 export const neonAuthCompat = supabase.auth;
 
+// Invalidate the imported custom-session storage once; Cloud owns the session.
+if (typeof window !== "undefined") {
+  try {
+    window.localStorage.removeItem("maximilien.session");
+  } catch {
+    // Storage can be unavailable in private browsing; the old token is still unused.
+  }
+}
+
 const cloudData = supabase as unknown as {
   from: (table: string) => unknown;
   rpc: (fn: string, args?: Record<string, unknown>) => unknown;

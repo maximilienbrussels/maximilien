@@ -1,10 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Loader2 } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { toast } from "sonner";
-import { requestPasswordReset } from "@/lib/auth-email.functions";
+import { neonSupabaseCompat as supabase } from "@/lib/neon-auth-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +27,6 @@ export const Route = createFileRoute("/wachtwoord-vergeten")({
 });
 
 function ForgotPage() {
-  const send = useServerFn(requestPasswordReset);
   const { lang } = useT();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -38,7 +36,10 @@ function ForgotPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await send({ data: { email, lang } });
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/bevestigen?type=recovery&next=${encodeURIComponent("/wachtwoord-herstellen")}`,
+      });
+      if (error) throw error;
       setSent(true);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Aanvraag mislukt. Probeer straks opnieuw.");
