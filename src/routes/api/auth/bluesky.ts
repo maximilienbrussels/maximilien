@@ -33,7 +33,7 @@ export const Route = createFileRoute("/api/auth/bluesky")({
           );
           return response;
         } catch (error) {
-          console.error("[bluesky-oauth] start mislukt:", handle, error);
+          console.error("[bluesky-oauth] start mislukt:", error);
           return oauthFailure(request, "bluesky-server-onbereikbaar", "bluesky", error);
         }
       },

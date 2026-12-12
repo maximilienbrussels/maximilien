@@ -39,6 +39,10 @@ export async function checkInMember(
   memberId: string,
   staff: { userId: string | null; email: string | null },
 ): Promise<CheckInResult> {
+  if (!staff.userId) throw new Error("Geen geldige medewerkerssessie.");
+  if (staff.userId.toLowerCase() === memberId.toLowerCase()) {
+    throw new Error("Medewerkers kunnen zichzelf geen Hoefjes toekennen.");
+  }
   await ensureHoefjesSchema();
   const { ensureMemberProfile } = await import("./member-profile.server");
   await ensureMemberProfile(memberId).catch(() => false);

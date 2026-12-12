@@ -56,6 +56,8 @@ export async function persistOrder(input: OrderInput): Promise<OrderResult> {
     .from("products")
     .select("id, title, price_cents, stock_quantity")
     .eq("organisation_id", ORG_ID)
+    .eq("is_catalog", true)
+    .is("deleted_at", null)
     .in("id", ids);
   if (pErr) throw pErr;
   if (!products || products.length !== ids.length) {

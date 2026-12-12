@@ -230,6 +230,8 @@ export async function loadPickupOrder(orderUuid: string): Promise<(PickupPassOrd
     .eq("pickup_uuid", orderUuid.toLowerCase())
     .maybeSingle();
   if (error || !order) return null;
+  // Geannuleerde bestellingen krijgen nooit een afhaalpas.
+  if (order.payment_status === "canceled") return null;
 
   const { data: rows } = await dbAdmin
     .from("order_items")

@@ -49,6 +49,9 @@ export const Route = createFileRoute("/api/stripe/create-payment-intent")({
           .eq("id", input.order_id)
           .single();
         if (error || !order) return Response.json({ error: "unknown_order" }, { status: 404 });
+        if (order.payment_status === "canceled") {
+          return Response.json({ error: "order_not_payable" }, { status: 409 });
+        }
         if (order.payment_status === "paid" || order.payment_status === "collected") {
           return Response.json({ error: "already_paid" }, { status: 409 });
         }
