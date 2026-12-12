@@ -266,7 +266,12 @@ export const hardDeleteBlueskyPost = createServerFn({ method: "POST" })
 
     const { createBlueskySession, deleteBlueskyRecord, rkeyFromUri } = await import("@/lib/bluesky");
     const session = await createBlueskySession(identifier, password);
+    const ownPrefix = `at://${session.did}/app.bsky.feed.post/`;
+    if (!data.postUri.startsWith(ownPrefix)) throw new Error("Dit bericht hoort niet bij het eigen account.");
     const rkey = rkeyFromUri(data.postUri);
+    if (!/^[A-Za-z0-9._~:-]{1,64}$/.test(rkey) || data.postUri !== ownPrefix + rkey) {
+      throw new Error("Ongeldig bericht.");
+    }
     await deleteBlueskyRecord({ accessJwt: session.accessJwt, did: session.did, rkey });
 
     const { ensureSocialTablesQuiet } = await import("@/lib/social-admin.server");

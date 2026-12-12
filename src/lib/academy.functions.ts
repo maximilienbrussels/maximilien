@@ -426,7 +426,11 @@ export const submitExamen = createServerFn({ method: "POST" })
 
     // Felicitatiemail (mislukking mag het certificaat nooit blokkeren)
     try {
-      const email = (context.claims as { email?: string } | undefined)?.email;
+      const verifiedRows = (await sql`
+        select email from public.app_users
+         where id = ${String(context.userId)}::uuid and email_verified_at is not null
+         limit 1`) as Array<{ email: string | null }>;
+      const email = verifiedRows[0]?.email;
       if (email) {
         const { sendMail, certificateEmail } = await import("./email.server");
         const badge = (
