@@ -1,5 +1,8 @@
 # Developer Helper Hub
 
+> [!NOTE]
+> **Repository history.** The 52 frozen Maximilien generations (`maximilien-001` to `maximilien-052`) are indexed in the [history inventory](docs/history/inventory.md), with original names, eras and generation order. This repository is the canonical current development.
+
 Imported website: https://github.com/maximilienbrussels/dev-helper-hub-aa3bc21f.git
 
 This project was built with [Lovable](https://lovable.dev).
