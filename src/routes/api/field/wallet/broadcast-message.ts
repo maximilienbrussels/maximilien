@@ -15,6 +15,13 @@ export const Route = createFileRoute("/api/field/wallet/broadcast-message")({
     const { requireRouteAdmin } = await import("@/lib/route-auth.server");
     const authorization = await requireRouteAdmin(request);
     if ("response" in authorization) return authorization.response;
+    // Massaberichten naar tickethouders: enkel eigenaar/superbeheerder, niet elke beheerder.
+    {
+      const { resolveAccess } = await import("@/lib/permission-core.server");
+      const access = await resolveAccess({ userId: authorization.auth.userId } as never).catch(() => null);
+      const top = !!access && (access.isFixedOwner || access.roles.some((r) => r === "owner" || r === "super_admin"));
+      if (!top) return Response.json({ error: "Geen toegang." }, { status: 403 });
+    }
     let input: z.infer<typeof broadcastSchema>;
     try { input = broadcastSchema.parse(await request.json()); }
     catch { return Response.json({ error: "invalid_input" }, { status: 400 }); }

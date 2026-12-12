@@ -8,7 +8,6 @@ const eventSchema = z.object({
   eventTranslations: translationsSchema,
   eventDate: z.string().trim().min(1).max(80),
   locale: z.enum(["nl", "fr", "en"]).default("nl"),
-  verifyUrl: z.string().url().refine((value) => new URL(value).protocol === "https:"),
 });
 /** Trusted staff issuance only; never sign client-supplied booking claims on a public function. */
 export const issueEventWalletPass = createServerFn({ method: "POST" })

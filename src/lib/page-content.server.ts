@@ -87,7 +87,7 @@ export async function loadPageContent(key: PageContentKey): Promise<PageContent>
     const blockRows = (await sql`
       select id, sort_order, active, image_url, title_nl, title_fr, title_en,
              text_nl, text_fr, text_en, price, price_label_nl, price_label_fr, price_label_en
-      from page_content_blocks where page_key = ${key} order by sort_order asc, created_at asc
+      from page_content_blocks where page_key = ${key} and active = true order by sort_order asc, created_at asc
     `) as Array<{
       id: string; sort_order: number; active: boolean; image_url: string | null;
       title_nl: string; title_fr: string; title_en: string;

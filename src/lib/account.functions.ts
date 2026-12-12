@@ -8,17 +8,16 @@ import { optionalText } from "@/lib/validators";
 export const listMyOrders = createServerFn({ method: "GET" })
   .middleware([requireAuth])
   .handler(async ({ context }) => {
-    const claims = context.claims as { email?: string; email_verified?: boolean } | null;
-    const email = claims?.email;
-    if (!email) return [];
-    // Bestellingen enkel tonen wanneer het e-mailadres bewezen is (databank = bron).
+    // Bestellingen enkel via het bewezen e-mailadres van het eigen account (databank = bron),
+    // nooit via een e-mailclaim uit de sessie.
     const { db, hasDatabase } = await import("@/lib/neon.server");
-    if (!hasDatabase()) return [];
+    if (!hasDatabase() || !context.userId) return [];
     const verified = (await db()`
-      select 1 from public.app_users
-       where lower(email) = lower(${email}) and email_verified_at is not null
-       limit 1`) as unknown[];
-    if (!verified.length) return [];
+      select email from public.app_users
+       where id = ${String(context.userId)}::uuid and email_verified_at is not null
+       limit 1`) as Array<{ email: string | null }>;
+    const email = verified[0]?.email;
+    if (!email) return [];
     const { dbAdmin } = await import("@/lib/db-admin.server");
     const { data, error } = await dbAdmin
       .from("orders")
