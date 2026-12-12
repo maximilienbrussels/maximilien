@@ -225,11 +225,14 @@ export async function loadPickupOrder(orderUuid: string): Promise<(PickupPassOrd
   const { data: order, error } = await dbAdmin
     .from("orders")
     .select(
-      "id, pickup_uuid, pickup_code, order_reference, customer_name, customer_email, pickup_slot, total_price_cents, payment_status, packaging_option, lang",
+      "id, status, pickup_uuid, pickup_code, order_reference, customer_name, customer_email, pickup_slot, total_price_cents, payment_status, packaging_option, lang",
     )
     .eq("pickup_uuid", orderUuid.toLowerCase())
     .maybeSingle();
   if (error || !order) return null;
+  // Geannuleerde bestellingen krijgen nooit een afhaalpas.
+  const o = order as { status?: string | null; payment_status?: string | null };
+  if (o.status === "canceled" || o.payment_status === "canceled") return null;
 
   const { data: rows } = await dbAdmin
     .from("order_items")
