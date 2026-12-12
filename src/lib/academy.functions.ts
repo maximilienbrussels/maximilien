@@ -155,6 +155,12 @@ export const startExamen = createServerFn({ method: "POST" })
 
     const selected = kiesVragen(localized, { doelgroep: data.doelgroep, aantal });
     const sessie = nieuweSessie();
+    // De sessie en haar vragen worden server-side vastgelegd: enkel deze vragen
+    // kunnen in deze sessie beoordeeld worden, elk maar één keer.
+    await sql`
+      insert into academy_exam_sessions (sessie, academy_id, doelgroep, vraag_ids)
+      values (${sessie}, ${academy.id}::uuid, ${data.doelgroep}, ${selected.map((v) => v.id)}::uuid[])
+    `;
 
     return {
       academy: {
@@ -236,6 +242,30 @@ export const checkAntwoord = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const sql = db();
+    const sessieRij = (
+      (await sql`
+      select 1 from academy_exam_sessions
+       where sessie = ${data.sessie} and submitted_at is null
+         and created_at > now() - interval '6 hours'
+         and ${data.vraag_id}::uuid = any(vraag_ids)
+       limit 1
+    `) as unknown[]
+    )[0];
+    if (!sessieRij) throw new Error("Deze examensessie is verlopen. Start het examen opnieuw.");
+    // Het eerste antwoord telt; latere pogingen krijgen het oordeel van dat eerste antwoord.
+    await sql`
+      insert into academy_exam_answers (sessie, vraag_id, gekozen_index, getal)
+      values (${data.sessie}, ${data.vraag_id}::uuid, ${data.gekozen_index ?? null}, ${data.getal ?? null})
+      on conflict (sessie, vraag_id) do nothing
+    `;
+    const vast = (
+      (await sql`
+      select gekozen_index, getal from academy_exam_answers
+       where sessie = ${data.sessie} and vraag_id = ${data.vraag_id}::uuid
+    `) as Array<{ gekozen_index: number | null; getal: number | null }>
+    )[0];
+    const gekozen = vast?.gekozen_index ?? undefined;
+    const getalVast = vast?.getal ?? undefined;
     const vraag = (
       (await sql`
       select id, correcte_optie_index, opties, vraag_type, correct_getal, getal_marge,
@@ -261,8 +291,8 @@ export const checkAntwoord = createServerFn({ method: "POST" })
     const oordeel = await beoordeel(vraag, {
       sessie: data.sessie,
       vraag_id: data.vraag_id,
-      ...(data.gekozen_index !== undefined ? { gekozen_index: data.gekozen_index } : {}),
-      ...(data.getal !== undefined ? { getal: data.getal } : {}),
+      ...(gekozen !== undefined ? { gekozen_index: gekozen } : {}),
+      ...(getalVast !== undefined ? { getal: Number(getalVast) } : {}),
     });
     return {
       ...oordeel,
@@ -317,8 +347,30 @@ export const submitExamen = createServerFn({ method: "POST" })
     )[0];
     if (!academy) throw new Error("Academy bestaat niet");
 
+    // De sessie wordt in één stap opgeëist: één inzending per uitgereikt examen.
+    const sessieRij = (
+      (await sql`
+      update academy_exam_sessions
+         set submitted_at = now(), user_id = ${userId}::uuid
+       where sessie = ${data.sessie} and academy_id = ${academy.id}::uuid
+         and doelgroep = ${data.doelgroep} and submitted_at is null
+         and created_at > now() - interval '6 hours'
+      returning vraag_ids
+    `) as Array<{ vraag_ids: string[] }>
+    )[0];
+    if (!sessieRij) throw new Error("Deze examensessie is verlopen. Start het examen opnieuw.");
+    const uitgereikt = new Set(sessieRij.vraag_ids);
+    const vastgelegd = new Map(
+      (
+        (await sql`
+        select vraag_id::text as vraag_id, gekozen_index, getal from academy_exam_answers
+         where sessie = ${data.sessie}
+      `) as Array<{ vraag_id: string; gekozen_index: number | null; getal: number | null }>
+      ).map((a) => [a.vraag_id, a]),
+    );
+
     // Score altijd server-side hertellen op basis van de opgeslagen vragen.
-    const ids = data.antwoorden.map((a) => a.vraag_id);
+    const ids = data.antwoorden.map((a) => a.vraag_id).filter((id) => uitgereikt.has(id));
     const vragen = (await sql`
       select id, correcte_optie_index, opties, vraag_type, correct_getal, getal_marge
         from academy_vragen
@@ -343,11 +395,15 @@ export const submitExamen = createServerFn({ method: "POST" })
       if (!v || gezien.has(a.vraag_id)) continue;
       gezien.add(a.vraag_id);
       totaal++;
+      // Een eerder gecontroleerd antwoord is definitief en overschrijft de inzending.
+      const vast = vastgelegd.get(a.vraag_id);
+      const gekozen = vast ? (vast.gekozen_index ?? undefined) : a.gekozen_index;
+      const getal = vast ? (vast.getal === null ? undefined : Number(vast.getal)) : a.getal;
       const oordeel = await beoordeel(v, {
         sessie: data.sessie,
         vraag_id: a.vraag_id,
-        ...(a.gekozen_index !== undefined ? { gekozen_index: a.gekozen_index } : {}),
-        ...(a.getal !== undefined ? { getal: a.getal } : {}),
+        ...(gekozen !== undefined ? { gekozen_index: gekozen } : {}),
+        ...(getal !== undefined ? { getal } : {}),
       });
       if (oordeel.juist) correct++;
     }

@@ -53,7 +53,11 @@ function LoginLinkPage() {
           });
           if (verifyError) throw verifyError;
         }
-        const destination = next?.startsWith("/") && !next.startsWith("//") ? next : "/account";
+        const destination =
+          next && /^\/(?![\/\\])[^\\\s]*$/.test(next) &&
+          new URL(next, window.location.origin).origin === window.location.origin
+            ? next
+            : "/account";
         window.location.replace(destination);
       } catch (err) {
         setError(

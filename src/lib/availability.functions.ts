@@ -23,12 +23,10 @@ async function sql() {
 
 /** Beschikbare tijdsloten + sluitingsdagen voor één formule in een periode. */
 export const fetchAvailability = createServerFn({ method: "GET" })
-  .validator((d: unknown) =>
+  .inputValidator((d: unknown) =>
     z.object({ formula, from: date, to: date }).parse(d),
   )
   .handler(async ({ data }): Promise<AvailabilityResponse> => {
-    const { releaseStaleSlotHolds } = await import("./booking-payment.server");
-    await releaseStaleSlotHolds().catch(() => undefined);
     const db = await sql();
 
     const slotRows = (await db`

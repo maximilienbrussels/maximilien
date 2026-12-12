@@ -30,3 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Never add `maxSize` to Rolldown/Vite `codeSplitting` groups: it can create circular chunks between icon and authentication modules and crash the app with a blank screen.
+- Cookie-authenticated API routes must go through requireRouteAuth/requireRouteAdmin, which reject cross-site writes; why: the session cookie is SameSite=None and the CSRF middleware only covers server functions.
+- Academy exams are graded only on server-issued sessions with the first answer per question locked; why: instant answer feedback would otherwise leak correct answers.
