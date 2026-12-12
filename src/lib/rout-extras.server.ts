@@ -104,6 +104,13 @@ export async function issueRoutBadge(input: BadgeInput, issuedBy: string | null)
   const sql = db();
   const key = input.idempotency_key ?? crypto.randomUUID();
   const handle = normalizeHandle(input.recipient_handle) ?? input.recipient_handle;
+  // Enkel uitreiken aan een eigen, via ROUT gekoppeld en actief account; nooit aan jezelf.
+  const recipient = (await sql`
+    select id from public.app_users
+     where lower(username) = lower(${handle}) and rout_id is not null
+     limit 1`) as Array<{ id: string }>;
+  if (!recipient[0]) return { ok: false, code: "unknown_recipient", message: "Deze ROUT-handle hoort niet bij een gekoppeld account." };
+  if (String(recipient[0].id) === String(issuedBy)) return { ok: false, code: "self_award", message: "Je kan jezelf geen badge uitreiken." };
   const rows = (await sql`
     insert into public.issued_badges (recipient_handle, badge_slug, issue_date, metadata, idempotency_key, issued_by)
     values (${handle}, ${input.badge_slug}, ${input.issue_date}, ${JSON.stringify(input.metadata)}::jsonb, ${key}, ${issuedBy})
