@@ -90,7 +90,7 @@ export type BadgeInput = {
 
 export type BadgeResult =
   | { ok: true; id: string; rout_badge_id: string | null; idempotency_key: string }
-  | { ok: false; code: "disabled" | "not_configured" | "not_found" | "auth" | "unavailable" | "rejected"; message: string; idempotency_key?: string };
+  | { ok: false; code: "disabled" | "not_configured" | "not_found" | "auth" | "unavailable" | "rejected" | "unknown_recipient" | "self_award"; message: string; idempotency_key?: string };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
