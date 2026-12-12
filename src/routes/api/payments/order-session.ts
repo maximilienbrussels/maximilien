@@ -42,12 +42,12 @@ export const Route = createFileRoute("/api/payments/order-session")({
         const { data: order, error } = await dbAdmin
           .from("orders")
           .select(
-            "id, status, total_price_cents, customer_email, payment_method, structured_communication, payment_status",
+            "id, total_price_cents, customer_email, payment_method, structured_communication, payment_status",
           )
           .eq("id", input.order_id)
           .single();
         if (error || !order) return Response.json({ error: "unknown_order" }, { status: 404 });
-        if (order.status === "canceled" || order.payment_status === "canceled") {
+        if (order.payment_status === "canceled") {
           return Response.json({ error: "order_not_payable" }, { status: 409 });
         }
         if (order.payment_status === "paid") {
