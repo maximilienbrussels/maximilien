@@ -22,6 +22,13 @@
       "when": 1796985704406,
       "tag": "0002_scope_selected_public_and_role_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797100664748,
+      "tag": "0003_harden_has_role_and_page_heroes",
+      "breakpoints": true
     }
   ]
 }
