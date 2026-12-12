@@ -44,6 +44,20 @@ export const logClientError = createServerFn({ method: "POST" })
       return { ok: false as const };
     }
 
+    // Contactgegevens enkel van een aangemelde melder, met het e-mailadres van diens eigen account.
+    let contact: { name: string | null; email: string | null; note: string | null } = {
+      name: null,
+      email: null,
+      note: null,
+    };
+    try {
+      const { requireOwnSession } = await import("@/lib/own-session.server");
+      const { user } = await requireOwnSession();
+      contact = { name: data.contact_name, email: user.email ?? null, note: data.contact_note };
+    } catch {
+      /* anoniem: alleen de technische fout wordt bewaard */
+    }
+
     // Neon (geen Supabase meer): fouten loggen mag nooit zelf een fout opleveren.
     try {
       const { db } = await import("@/lib/neon.server");
@@ -54,7 +68,7 @@ export const logClientError = createServerFn({ method: "POST" })
         values
           (${data.message}, ${data.error_name}, ${data.stack}, ${data.route}, ${data.boundary},
            ${data.user_agent}, ${data.viewport}, ${data.language}, ${data.app_version},
-           ${data.reported ?? false}, ${data.contact_name}, ${data.contact_email}, ${data.contact_note})
+           ${data.reported ?? false}, ${contact.name}, ${contact.email}, ${contact.note})
       `;
       return { ok: true as const };
     } catch (err) {
