@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a focused improvement for the farm application.
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: User need
+      description: Who needs this, and what are they trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed experience
+      description: Describe the outcome and relevant languages or accessibility needs.
+    validations:
+      required: true

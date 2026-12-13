@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 const schema = z.object({
-  memberId: z.string().min(3).max(64),
+  memberId: z.string().uuid(),
   memberName: z.string().min(1).max(120).default("Lid"),
   hooiBalance: z.number().int().min(0).max(1_000_000).default(0),
   tier: z.string().min(1).max(60).optional(),
@@ -13,6 +13,9 @@ export const Route = createFileRoute("/api/wallet/google/pass")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { requireRouteAuth } = await import("@/lib/route-auth.server");
+        const result = await requireRouteAuth(request);
+        if ("response" in result) return result.response;
         let input: z.infer<typeof schema>;
         try {
           input = schema.parse(await request.json());
@@ -20,18 +23,9 @@ export const Route = createFileRoute("/api/wallet/google/pass")({
           return Response.json({ error: "invalid_input" }, { status: 400 });
         }
 
-        // Enkel het ingelogde lid mag een pas met zijn eigen klantnummer maken.
-        const header = request.headers.get("authorization") ?? "";
-        const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-        if (!token) return Response.json({ error: "unauthorized" }, { status: 401 });
-        try {
-          const { verifyAuthToken } = await import("@/lib/neon-data.server");
-          const claims = await verifyAuthToken(token);
-          if (String(claims.sub) !== input.memberId) {
-            return Response.json({ error: "forbidden" }, { status: 403 });
-          }
-        } catch {
-          return Response.json({ error: "unauthorized" }, { status: 401 });
+        // Cookie and Bearer identities share the same server-side ownership guard.
+        if (result.auth.userId.toLowerCase() !== input.memberId.toLowerCase()) {
+          return Response.json({ error: "forbidden" }, { status: 403 });
         }
 
         const { readWalletCredentials, createMemberSaveUrl, WalletKeyError } = await import(
@@ -47,7 +41,7 @@ export const Route = createFileRoute("/api/wallet/google/pass")({
               message:
                 "Google Wallet secrets niet geconfigureerd (GOOGLE_WALLET_ISSUER_ID / GOOGLE_WALLET_CLIENT_EMAIL / GOOGLE_WALLET_KEY).",
             },
-            { status: 503 },
+            { status: 503, headers: { "Cache-Control": "private, no-store" } },
           );
         }
 
@@ -83,7 +77,7 @@ export const Route = createFileRoute("/api/wallet/google/pass")({
           console.error("[Wallet Error] Pass generation failed");
           return Response.json(
             { error: "signing_failed", message: "Kon de pas niet ondertekenen." },
-            { status: 500 },
+            { status: 500, headers: { "Cache-Control": "private, no-store" } },
           );
         }
       },

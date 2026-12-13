@@ -18,7 +18,7 @@ import { Toaster } from "../components/ui/sonner";
 
 import { getAuthClient } from "../lib/auth-client";
 import { AppErrorFallback } from "../components/AppErrorFallback";
-import { installGlobalErrorLogging } from "../lib/lovable-error-reporting";
+import { installGlobalErrorLogging } from "../lib/client-error-reporting";
 import { PwaInstallProvider } from "../lib/pwa-install";
 import {
   getEnvAppMode,

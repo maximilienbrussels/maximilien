@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible application problem, without private information.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "For security issues, follow SECURITY.md. Do not include credentials or customer data."
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the page, language, browser and steps using test data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+    validations:
+      required: true

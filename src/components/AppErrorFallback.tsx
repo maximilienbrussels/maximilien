@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { persistClientError, reportLovableError } from "@/lib/lovable-error-reporting";
+import { persistClientError, reportClientError } from "@/lib/client-error-reporting";
 import { hardReload, collectDeviceInfo } from "@/lib/hard-reload";
 import { useT, type Lang } from "@/lib/i18n";
 
@@ -99,7 +99,7 @@ export function AppErrorFallback({ error: rawError }: { error: unknown; reset?: 
   const [reloading, setReloading] = useState(false);
 
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_app_error_component" });
+    reportClientError(error, { boundary: "tanstack_app_error_component" });
     setDevice(collectDeviceInfo());
   }, [error]);
 

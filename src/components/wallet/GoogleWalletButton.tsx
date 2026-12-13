@@ -21,6 +21,8 @@ const COPY = {
     label: "Toevoegen aan Google Wallet",
     loading: "Je pas wordt klaargemaakt…",
     failed: "Kon de pas niet aanmaken.",
+    temporary: "Google Wallet is tijdelijk niet beschikbaar. Je klantenkaart blijft hieronder beschikbaar.",
+    session: "Je sessie is verlopen. Meld je opnieuw aan om Google Wallet te gebruiken.",
     notConfigured: "Google Wallet is hier nog niet beschikbaar — toon je QR-code aan de kassa.",
     retry: "Opnieuw proberen",
     apple: "Op iPhone? Toon deze QR-code aan de kassa — Apple Wallet volgt binnenkort.",
@@ -40,6 +42,8 @@ const COPY = {
     label: "Ajouter à Google Wallet",
     loading: "Préparation de votre pass…",
     failed: "Impossible de créer le pass.",
+    temporary: "Google Wallet est temporairement indisponible. Votre carte reste disponible ci-dessous.",
+    session: "Votre session a expiré. Reconnectez-vous pour utiliser Google Wallet.",
     notConfigured: "Google Wallet n'est pas encore disponible ici — montrez votre QR à la caisse.",
     retry: "Réessayer",
     apple: "Sur iPhone ? Montrez ce QR à la caisse — Apple Wallet arrive bientôt.",
@@ -59,6 +63,8 @@ const COPY = {
     label: "Add to Google Wallet",
     loading: "Preparing your pass…",
     failed: "Could not create the pass.",
+    temporary: "Google Wallet is temporarily unavailable. Your member card remains available below.",
+    session: "Your session has expired. Sign in again to use Google Wallet.",
     notConfigured: "Google Wallet is not available here yet — show your QR code at the desk.",
     retry: "Try again",
     apple: "On iPhone? Show this QR at the desk — Apple Wallet is coming soon.",
@@ -81,7 +87,7 @@ export type GoogleWalletMemberButtonProps = {
   hideCard?: boolean;
 };
 
-type State = "loading" | "ready" | "unavailable" | "error";
+type State = "loading" | "ready" | "unavailable" | "error" | "session";
 
 async function authHeader(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }) as never);
@@ -122,6 +128,7 @@ export function GoogleWalletButton({
     try {
       const res = await fetch("/api/wallet/google/pass", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json", ...(await authHeader()) },
         body: JSON.stringify({ memberId, memberName, hooiBalance, tier, locale }),
       });
@@ -133,7 +140,7 @@ export function GoogleWalletButton({
         return;
       }
       setSaveUrl(null);
-      setState(data.error === "wallet_not_configured" ? "unavailable" : "error");
+      setState(res.status === 401 ? "session" : data.error === "wallet_not_configured" ? "unavailable" : "error");
     } catch {
       if (!mounted.current) return;
       setSaveUrl(null);
@@ -246,13 +253,18 @@ export function GoogleWalletButton({
             <Loader2 className="size-4 animate-spin" /> {c.loading}
           </p>
         ) : state === "error" ? (
+          <div className="space-y-2 text-center" role="status">
+          <p className="max-w-sm text-xs text-muted-foreground">{c.temporary}</p>
           <button
             type="button"
             onClick={() => void load()}
             className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
           >
-            <RefreshCw className="size-4" /> {c.failed} {c.retry}
+            <RefreshCw className="size-4" /> {c.retry}
           </button>
+          </div>
+        ) : state === "session" ? (
+          <p className="max-w-sm text-center text-xs text-muted-foreground" role="status">{c.session}</p>
         ) : (
           <p className="max-w-sm text-center text-xs text-muted-foreground">{c.notConfigured}</p>
         )}
