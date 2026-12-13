@@ -9,6 +9,7 @@ import { SocialCarousel } from "./SocialCarousel";
 import { LocationLink } from "./LocationLink";
 import { RoutBadge } from "./RoutBadge";
 import { PwaInstallButton } from "@/components/pwa/PwaInstallButton";
+import { DelplancheLogo } from "./DelplancheLogo";
 // Farm identity constants — brief specifies address Quai du Batelage 2.
 const PHONE = "+32 2 331 53 91";
 
@@ -278,7 +279,7 @@ export function SiteFooter() {
               rel="noopener noreferrer"
               className="font-semibold text-foreground/90 hover:text-[color:var(--color-terracotta)]"
             >
-              Delplanche
+              <DelplancheLogo className="w-28 align-middle" />
             </a>
           </p>
         </div>
