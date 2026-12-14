@@ -5,6 +5,7 @@
 
 import memberLogo from "@/assets/wallet-member-logo.asset.json";
 import memberHero from "@/assets/wallet-member-hero.asset.json";
+import { cardThemeFor, type CardTheme } from "@/lib/card-theme";
 
 export type WalletPassType = "ticket" | "pickup" | "certificate";
 export type WalletLocale = "nl" | "fr" | "en";
@@ -273,8 +274,14 @@ export type WalletMemberInput = {
 };
 
 /** Bouwt het Loyalty-object voor de Mijn Hooi ledenkaart. */
-export function buildMemberPassObject(input: WalletMemberInput, issuerId: string, smartTap?: SmartTapConfig) {
+export function buildMemberPassObject(
+  input: WalletMemberInput,
+  issuerId: string,
+  smartTap?: SmartTapConfig,
+  now: Date = new Date(),
+) {
   const l = MEMBER_LABELS[input.locale] ?? MEMBER_LABELS.nl;
+  const theme = cardThemeFor(now);
 
   return {
     id: `${issuerId}.hooi_${sanitizeId(input.memberId)}`,
@@ -302,8 +309,16 @@ export function buildMemberPassObject(input: WalletMemberInput, issuerId: string
       { latitude: WALLET_CONFIG.location.latitude, longitude: WALLET_CONFIG.location.longitude },
     ],
     heroImage: memberImage(memberHero.url, input.locale),
+    // Seizoens- of feestdagkleur; dezelfde kalender als de klantenkaart op de site.
+    hexBackgroundColor: WALLET_THEME_COLOR[theme.id],
     // Getoond in de pas; Google kan deze ook als melding tonen wanneer je in de buurt bent.
     messages: [
+      {
+        id: `theme_${theme.id}`,
+        header: WALLET_THEME_MESSAGE[theme.id][input.locale].header,
+        body: WALLET_THEME_MESSAGE[theme.id][input.locale].body,
+        messageType: "TEXT",
+      },
       {
         id: "nearby",
         header: NEARBY[input.locale].header,
@@ -313,6 +328,77 @@ export function buildMemberPassObject(input: WalletMemberInput, issuerId: string
     ],
   };
 }
+
+type ThemeId = CardTheme["id"];
+type Msg = { header: string; body: string };
+
+/** Donkere achtergronden zodat de witte tekst van Google Wallet leesbaar blijft. */
+export const WALLET_THEME_COLOR: Record<ThemeId, string> = {
+  winter: "#2E4652",
+  lente: "#3F5A2A",
+  zomer: "#8A5A1E",
+  herfst: "#793E32",
+  sinterklaas: "#8E2A22",
+  kerst: "#1F3A2A",
+  halloween: "#2B1E35",
+  pasen: "#5A3F66",
+  suikerfeest: "#1F3A4A",
+  offerfeest: "#3A2C1C",
+};
+
+const m = (nl: Msg, fr: Msg, en: Msg): Record<WalletLocale, Msg> => ({ nl, fr, en });
+export const WALLET_THEME_MESSAGE: Record<ThemeId, Record<WalletLocale, Msg>> = {
+  winter: m(
+    { header: "Winter op de boerderij", body: "De dieren hebben hun winterjas aan. Kom gerust een kijkje nemen." },
+    { header: "L'hiver à la ferme", body: "Les animaux ont mis leur manteau d'hiver. Passez nous voir." },
+    { header: "Winter at the farm", body: "The animals have their winter coats on. Come and say hello." },
+  ),
+  lente: m(
+    { header: "Lente op de boerderij", body: "Alles bloeit en groeit weer. Welkom terug!" },
+    { header: "Le printemps à la ferme", body: "Tout refleurit et repousse. Bon retour parmi nous !" },
+    { header: "Spring at the farm", body: "Everything is blooming again. Welcome back!" },
+  ),
+  zomer: m(
+    { header: "Zomer op de boerderij", body: "Lange dagen buiten tussen de dieren en de moestuin." },
+    { header: "L'été à la ferme", body: "De longues journées dehors parmi les animaux et le potager." },
+    { header: "Summer at the farm", body: "Long days outside with the animals and the vegetable garden." },
+  ),
+  herfst: m(
+    { header: "Herfst op de boerderij", body: "Oogsttijd! Kom proeven van wat de boerderij geeft." },
+    { header: "L'automne à la ferme", body: "C'est la récolte ! Venez goûter ce que donne la ferme." },
+    { header: "Autumn at the farm", body: "Harvest time! Come and taste what the farm has grown." },
+  ),
+  sinterklaas: m(
+    { header: "Sinterklaas op de boerderij", body: "De Sint brengt een bezoekje. Vergeet je pas niet!" },
+    { header: "Saint-Nicolas à la ferme", body: "Saint-Nicolas nous rend visite. N'oubliez pas votre pass !" },
+    { header: "Saint Nicholas at the farm", body: "Saint Nicholas is visiting. Don't forget your pass!" },
+  ),
+  kerst: m(
+    { header: "Fijne feestdagen", body: "Iedereen op de boerderij wenst je warme feestdagen." },
+    { header: "Joyeuses fêtes", body: "Toute l'équipe de la ferme vous souhaite de belles fêtes." },
+    { header: "Happy holidays", body: "Everyone at the farm wishes you warm holidays." },
+  ),
+  halloween: m(
+    { header: "Halloween op de boerderij", body: "Pompoenen, verhalen en een griezelige sfeer." },
+    { header: "Halloween à la ferme", body: "Citrouilles, histoires et ambiance frissonnante." },
+    { header: "Halloween at the farm", body: "Pumpkins, stories and a spooky atmosphere." },
+  ),
+  pasen: m(
+    { header: "Vrolijk Pasen", body: "Lammetjes en kuikens heten je welkom op de boerderij." },
+    { header: "Joyeuses Pâques", body: "Agneaux et poussins vous accueillent à la ferme." },
+    { header: "Happy Easter", body: "Lambs and chicks welcome you to the farm." },
+  ),
+  suikerfeest: m(
+    { header: "Eid Mubarak", body: "Een fijn Suikerfeest gewenst vanuit de boerderij." },
+    { header: "Aïd Moubarak", body: "Belle fête de l'Aïd el-Fitr de la part de la ferme." },
+    { header: "Eid Mubarak", body: "Wishing you a joyful Eid al-Fitr from the farm." },
+  ),
+  offerfeest: m(
+    { header: "Eid Mubarak", body: "Een fijn Offerfeest gewenst vanuit de boerderij." },
+    { header: "Aïd Moubarak", body: "Belle fête de l'Aïd el-Adha de la part de la ferme." },
+    { header: "Eid Mubarak", body: "Wishing you a blessed Eid al-Adha from the farm." },
+  ),
+};
 
 const NEARBY: Record<WalletLocale, { header: string; body: string }> = {
   nl: {

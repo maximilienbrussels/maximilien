@@ -3,7 +3,7 @@ import { useQuery, useSuspenseQuery, queryOptions } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { MemberCard } from "@/components/MemberCard";
-import { WalletBadges } from "@/components/WalletBadges";
+import { GoogleWalletButton } from "@/components/wallet/GoogleWalletButton";
 import { NavHeader } from "@/components/NavHeader";
 import { HoefjesPad } from "@/components/HoefjesPad";
 import { listAcademies, listMyCertificaten } from "@/lib/academy.functions";
@@ -229,8 +229,19 @@ export function MijnHoefjes() {
             {t("mine.wallet.title")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">{t("mine.wallet.body")}</p>
-          <WalletBadges />
-          <p className="mt-4 text-xs text-muted-foreground">{t("mine.wallet.soon")}</p>
+          {isLoggedIn === true && userId ? (
+            <div className="mt-5">
+              <GoogleWalletButton
+                memberId={userId}
+                memberName={combineName(profile?.first_name, profile?.last_name, profile?.full_name) ?? "Lid"}
+                hooiBalance={hoefjes}
+                locale={lang === "fr" || lang === "en" ? lang : "nl"}
+                hideCard
+              />
+            </div>
+          ) : (
+            <p className="mt-4 text-xs text-muted-foreground">{t("mine.loginPromptBody")}</p>
+          )}
         </section>
       </main>
 
