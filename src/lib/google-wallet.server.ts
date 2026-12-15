@@ -308,7 +308,8 @@ export function buildMemberPassObject(
     locations: [
       { latitude: WALLET_CONFIG.location.latitude, longitude: WALLET_CONFIG.location.longitude },
     ],
-    heroImage: memberImage(memberHero.url, input.locale),
+    // Eigen gravure per thema waar die bestaat; anders de vaste boerderijgravure.
+    heroImage: memberImage(WALLET_THEME_HERO[theme.id] ?? memberHero.url, input.locale),
     // Seizoens- of feestdagkleur; dezelfde kalender als de klantenkaart op de site.
     hexBackgroundColor: WALLET_THEME_COLOR[theme.id],
     // Getoond in de pas; Google kan deze ook als melding tonen wanneer je in de buurt bent.
@@ -334,16 +335,25 @@ type Msg = { header: string; body: string };
 
 /** Donkere achtergronden zodat de witte tekst van Google Wallet leesbaar blijft. */
 export const WALLET_THEME_COLOR: Record<ThemeId, string> = {
-  winter: "#2E4652",
+  winter: "#3B4952",
   lente: "#3F5A2A",
   zomer: "#8A5A1E",
   herfst: "#793E32",
   sinterklaas: "#8E2A22",
-  kerst: "#1F3A2A",
+  kerst: "#243B2B",
   halloween: "#2B1E35",
   pasen: "#5A3F66",
   suikerfeest: "#1F3A4A",
   offerfeest: "#3A2C1C",
+};
+
+/**
+ * Brede gravure bovenaan de pas per thema (1032x336, door de site zelf geserveerd).
+ * De achtergrondkleur hierboven is op elke gravure afgestemd.
+ */
+export const WALLET_THEME_HERO: Partial<Record<ThemeId, string>> = {
+  winter: "/wallet/hero-winter.jpg",
+  kerst: "/wallet/hero-kerst.jpg",
 };
 
 const m = (nl: Msg, fr: Msg, en: Msg): Record<WalletLocale, Msg> => ({ nl, fr, en });

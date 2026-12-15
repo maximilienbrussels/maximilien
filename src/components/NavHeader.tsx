@@ -18,6 +18,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { LanguageSwitcher, useT } from "@/lib/i18n";
 import { ThemeMenu, ThemeSwitcher } from "@/lib/theme";
 import { MLogo } from "@/components/MLogo";
+import { FestiveSpark } from "@/components/SeasonalAtmosphere";
 import { getHubMenu } from "@/lib/hub-content";
 import { useAuth, initials, firstName } from "@/lib/auth";
 import { currentPath, stashRedirect } from "@/lib/redirect";
@@ -338,7 +339,10 @@ export function NavHeader() {
             className="flex items-center gap-3"
             aria-label={t("brand.name")}
           >
-            <MLogo className="h-10 w-auto shrink-0" />
+            <span className="relative shrink-0">
+              <MLogo className="h-10 w-auto shrink-0" />
+              <FestiveSpark className="absolute -right-1.5 -top-0.5" />
+            </span>
             <span className="hidden sm:block font-serif text-[19px] italic leading-none text-[color:var(--color-terracotta)]">
               {t("brand.name")}
             </span>

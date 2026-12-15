@@ -3,6 +3,7 @@ import { useParams } from "@tanstack/react-router";
 
 import { PageSkeleton } from "@/components/common/PageSkeleton";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SeasonalAtmosphere } from "@/components/SeasonalAtmosphere";
 
 import { SiteAnnouncementBar } from "@/components/SiteAnnouncementBar";
 import { AIChatDrawer } from "@/components/AIChatDrawer";
@@ -28,6 +29,7 @@ export default function PublicAppShell({ children }: { children: ReactNode }) {
   return (
     <MaximChatProvider>
       <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-background text-foreground">
+        <SeasonalAtmosphere />
         <SiteAnnouncementBar lang={lang} />
         {/* flex-1 houdt de inhoudszone op volle hoogte, ook terwijl er nog
             gegevens of beelden laden — zo blijft de voettekst onderaan. */}

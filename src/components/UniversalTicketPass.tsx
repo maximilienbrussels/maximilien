@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
-import { Download, Loader2, Printer, Share2, Smartphone, Wallet, X } from "lucide-react";
+import { Download, Loader2, Printer, Share2, Smartphone, X } from "lucide-react";
 import { toast } from "sonner";
 import { usePlatform } from "@/hooks/use-platform";
+import { GoogleWalletBadge } from "@/components/wallet/GoogleWalletBadge";
 import {
   PASS_COPY,
   TicketPassCard,
@@ -113,14 +114,15 @@ export function UniversalTicketPass({
       onClick={addToGoogleWallet}
       disabled={walletLoading}
       aria-label={copy.google}
-      className={`${BTN_BASE} bg-neutral-900 text-white shadow-sm hover:bg-neutral-800`}
+      aria-busy={walletLoading}
+      className="relative mx-auto inline-flex rounded-full p-1 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-70"
     >
+      <GoogleWalletBadge locale={locale} />
       {walletLoading ? (
-        <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-      ) : (
-        <Wallet className="h-5 w-5" aria-hidden />
-      )}
-      <span>{walletLoading ? copy.generating : copy.google}</span>
+        <span className="absolute inset-0 grid place-items-center rounded-full bg-background/70">
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+        </span>
+      ) : null}
     </button>
   );
 
