@@ -34,7 +34,7 @@ export async function diagnoseWallet(): Promise<{ ok: boolean; steps: Step[] }> 
     const complete = /-----BEGIN PRIVATE KEY-----/.test(pem) && /-----END PRIVATE KEY-----/.test(pem);
     add("sleutel lezen", Boolean(creds) && complete,
       !creds ? "sleutel of e-mail ongeldig of ontbrekend"
-      : complete ? `volledige sleutel, service account ${creds.clientEmail}`
+      : complete ? "volledige sleutel en service-account aanwezig"
       : "sleutel is onvolledig (BEGIN- of END-regel ontbreekt): plak het volledige JSON-bestand opnieuw");
     if (!complete) return { ok: false, steps };
   } catch (e) {

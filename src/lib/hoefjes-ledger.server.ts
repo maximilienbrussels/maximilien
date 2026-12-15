@@ -107,6 +107,10 @@ export async function searchHoefjesMembers(search: string) {
 }
 
 export async function correctMemberHoefjes(input: HoefjesCorrection, staff: { userId: string; email: string | null }) {
+  // Niemand corrigeert zijn eigen saldo: dat moet een andere beheerder doen.
+  if (!staff.userId || staff.userId.toLowerCase() === input.memberId.toLowerCase()) {
+    throw new Error("Je kan je eigen Hoefjes-saldo niet zelf aanpassen.");
+  }
   await ensureHoefjesSchema();
   const sql = db();
   const rows = await sql`

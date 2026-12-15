@@ -690,6 +690,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      verified_caller_email: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
     }
     Enums: {
       app_role: "super_admin" | "admin" | "staff" | "team" | "owner"

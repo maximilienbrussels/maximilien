@@ -269,12 +269,11 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         // Paginacontext: stil meegeven zodat Maxim weet waar de bezoeker staat.
-        const currentRoute =
-          typeof body.currentRoute === "string" && /^\/[a-z0-9\-/_.]{0,120}$/i.test(body.currentRoute)
-            ? body.currentRoute
-            : null;
-        if (currentRoute) {
-          system = `${system}\n- PAGINACONTEXT: de bezoeker bekijkt nu de pagina ${currentRoute}. Stem je antwoord en tips af op dit deel van de site wanneer dat relevant is, maar vermeld het pad zelf nooit letterlijk.`;
+        // Het meegestuurde pad kiest enkel een vaste omschrijving; het komt zelf niet in de opdracht.
+        const { chatPageContext } = await import("@/lib/chat-page-context");
+        const pageContext = chatPageContext(body.currentRoute);
+        if (pageContext) {
+          system = `${system}\n- PAGINACONTEXT: de bezoeker bekijkt nu ${pageContext}. Stem je antwoord en tips af op dit deel van de site wanneer dat relevant is.`;
         }
 
         // Live weer: Maxim kan bezoekers concreet adviseren over het moment.
