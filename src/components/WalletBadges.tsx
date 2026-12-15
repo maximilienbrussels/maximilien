@@ -2,7 +2,7 @@ import { toast } from "sonner";
 import { useT } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import appleAsset from "@/assets/apple-wallet.png";
-import googleAsset from "@/assets/google-wallet.png";
+import { GoogleWalletBadge } from "@/components/wallet/GoogleWalletBadge";
 import weroAsset from "@/assets/wero-wallet.png";
 import { handleImageError } from "@/lib/image-fallback";
 
@@ -84,15 +84,7 @@ export function WalletBadges({
         aria-label={c.google}
         className={btn}
       >
-        <img
-          src={googleAsset}
-          onError={handleImageError}
-          alt={c.google}
-          className="h-12 w-auto rounded-full"
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-        />
+        <GoogleWalletBadge locale={lang} />
       </button>
 
       <button type="button" onClick={openWero} aria-label={c.wero} className={btn}>

@@ -56,3 +56,12 @@ export function cardThemeFor(date: Date): CardTheme {
   if (h && h.month === 12 && h.day >= 10 && h.day <= 13) return { kind: "feast", id: "offerfeest" };
   return { kind: "season", id: seasonFor(new Date(Date.UTC(y, m - 1, d, 12))) };
 }
+
+/**
+ * Feestperiode voor de ingetogen winteraccenten op de site: 1 december t/m 6 januari
+ * (Brusselse kalender). Bewust korter dan de hele winter, zodat het een attentie blijft.
+ */
+export function isFestivePeriod(date: Date): boolean {
+  const { m, d } = brusselsYmd(date);
+  return m === 12 || (m === 1 && d <= 6);
+}

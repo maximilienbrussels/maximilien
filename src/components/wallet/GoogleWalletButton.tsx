@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { neonSupabaseCompat as supabase } from "@/lib/neon-auth-compat";
 import { useNearbyFarm } from "@/lib/use-nearby-farm";
+import { GoogleWalletBadge } from "@/components/wallet/GoogleWalletBadge";
 
 export type Locale = "nl" | "fr" | "en";
 
@@ -93,18 +94,6 @@ async function authHeader(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }) as never);
   const token = data?.session?.access_token;
   return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
-/** Getekend Wallet-icoon in Google-kleuren (vector, scherp op elk scherm). */
-function WalletGlyph() {
-  return (
-    <svg viewBox="0 0 28 22" className="h-[22px] w-7 shrink-0" aria-hidden>
-      <rect x="1" y="1" width="26" height="6" rx="2.5" fill="#4285F4" />
-      <rect x="1" y="5" width="26" height="6" rx="2.5" fill="#34A853" />
-      <rect x="1" y="9" width="26" height="6" rx="2.5" fill="#FBBC04" />
-      <path d="M1 14.5C1 13.1 2.1 12 3.5 12H10c1.4 0 2.2 1 3 2s2 2 4 2h7.5c1.4 0 2.5 1.1 2.5 2.5v0c0 1.4-1.1 2.5-2.5 2.5h-21C2.1 21 1 19.9 1 18.5z" fill="#EA4335" />
-    </svg>
-  );
 }
 
 /** Premium ledenpas met "Toevoegen aan Google Wallet" en melding in de buurt. */
@@ -243,10 +232,9 @@ export function GoogleWalletButton({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={c.label}
-            className="inline-flex h-12 items-center gap-3 rounded-full bg-[#1f1f1f] pl-4 pr-6 text-white shadow-md ring-1 ring-black/10 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f1f1f]"
+            className="inline-flex rounded-full p-1 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <WalletGlyph />
-            <span className="text-[15px] font-medium tracking-[0.01em]">{c.label}</span>
+            <GoogleWalletBadge locale={locale} />
           </a>
         ) : state === "loading" ? (
           <p className="inline-flex items-center gap-2 text-sm text-muted-foreground" aria-busy="true">
