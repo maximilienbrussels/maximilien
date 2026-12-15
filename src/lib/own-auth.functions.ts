@@ -50,11 +50,12 @@ export const registerOwnAccount = createServerFn({ method: "POST" })
     const { guardRate } = await import("./email-guard.server");
     await guardRate("auth-register", data.email);
     const auth = await import("./local-auth.server");
-    const result = await auth.createUser({ email: data.email, password: data.password, ...(data.name !== undefined ? { name: data.name } : {}) });
+    await auth.createUser({ email: data.email, password: data.password, ...(data.name !== undefined ? { name: data.name } : {}) });
     const { sendAuthLink } = await import("./auth-email.server");
     await sendAuthLink("verify", data.email, data.name, "/account");
-    // No session until mailbox confirmation. Existing accounts are not modified.
-    return { user: result.user, session: null };
+    // No session until mailbox confirmation. Existing accounts are not modified,
+    // and the answer is identical whether or not the address was already known.
+    return { user: null, session: null };
   });
 
 export const queryOwnAccount = createServerFn({ method: "POST" })

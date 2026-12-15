@@ -517,15 +517,17 @@ export const setUserActive = createServerFn({ method: "POST" })
     z.object({ userId: z.string().uuid(), active: z.boolean() }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    await assertRight(context, "manage_team");
+    const mine = await assertRight(context, "manage_team");
     const db = await sql();
-    const rows = (await db`
-      select exists (
-        select 1 from user_roles where user_id = ${data.userId}::uuid and role::text = 'owner'
-      ) as is_owner
-    `) as Array<{ is_owner: boolean }>;
-    if (rows[0]?.is_owner && !data.active) {
+    const targetRoles = (await db`
+      select role::text as role from user_roles where user_id = ${data.userId}::uuid
+    `) as Array<{ role: string }>;
+    if (targetRoles.some((r) => r.role === "owner") && !data.active) {
       throw new Error("Een eigenaar kan niet gedeactiveerd worden.");
+    }
+    // Beheerdersaccounts (super-admin e.d.) aan- of uitzetten is voorbehouden aan de eigenaar.
+    if (!mine.isOwner && targetRoles.some((r) => isPrivilegedRole(r.role))) {
+      throw new Error("Enkel een eigenaar kan een beheerdersaccount activeren of deactiveren.");
     }
     await db`
       update profiles set active = ${data.active}, updated_at = now()

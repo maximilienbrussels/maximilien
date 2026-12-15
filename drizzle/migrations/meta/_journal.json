@@ -36,6 +36,13 @@
       "when": 1797106802149,
       "tag": "0004_lock_profile_loyalty_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797325924941,
+      "tag": "0005_require_verified_email_for_staff_reads",
+      "breakpoints": true
     }
   ]
 }
