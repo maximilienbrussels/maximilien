@@ -18,3 +18,13 @@ describe("cardThemeFor", () => {
     expect(cardThemeFor(at("2027-10-10"))).toEqual({ kind: "season", id: "herfst" });
   });
 });
+
+import { isFestivePeriod } from "@/lib/card-theme";
+describe("festive period for the site accents", () => {
+  it("runs from 1 December through 6 January", () => {
+    expect(isFestivePeriod(new Date("2026-11-30T12:00:00Z"))).toBe(false);
+    expect(isFestivePeriod(new Date("2026-12-01T12:00:00Z"))).toBe(true);
+    expect(isFestivePeriod(new Date("2027-01-06T12:00:00Z"))).toBe(true);
+    expect(isFestivePeriod(new Date("2027-01-07T12:00:00Z"))).toBe(false);
+  });
+});

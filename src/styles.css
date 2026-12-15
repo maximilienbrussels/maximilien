@@ -57,6 +57,10 @@
   --color-wallet-pass: #1d3528;
   --color-wallet-pass-glow: #2f5a40;
   --color-on-wallet-pass: #f5efe3;
+  /* Feestperiode */
+  --color-snow: #ffffff;
+  --color-snow-halo: rgb(70 92 108 / 0.55);
+  --color-festive-gold: #c39a3f;
   /* Tekst op crème vlakken: altijd donker, in beide thema's */
   --color-on-cream: #22401e;
   /* Peterschapscertificaat: goudbruine randen en tekst (zelfde tinten als de PDF) */
@@ -1111,4 +1115,44 @@ body.quiz-focus header[data-site-header] {
   0% { transform: translate3d(0, 0, 0); opacity: 0; }
   10% { opacity: 0.8; }
   100% { transform: translate3d(12px, 340px, 0); opacity: 0; }
+}
+
+/* Feestperiode: ingetogen sneeuw bovenaan de publieke site en een sterretje bij het logo. */
+.site-snow {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 60vh;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+.site-snow-flake {
+  position: absolute;
+  top: -8px;
+  border-radius: 9999px;
+  background: var(--color-snow);
+  box-shadow: 0 0 5px var(--color-snow-halo);
+  opacity: 0;
+  animation: site-snow 18s linear 2 both;
+}
+@keyframes site-snow {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.85; }
+  50% { transform: translate3d(14px, 30vh, 0); }
+  85% { opacity: 0.6; }
+  100% { transform: translate3d(-6px, 60vh, 0); opacity: 0; }
+}
+.festive-spark {
+  color: var(--color-festive-gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .festive-spark {
+    animation: festive-twinkle 5s ease-in-out infinite;
+    transform-origin: center;
+  }
+}
+@keyframes festive-twinkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
 }

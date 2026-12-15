@@ -24,4 +24,11 @@ describe("Wallet fallback states", () => {
     expect(await screen.findByRole("button", { name: "Opnieuw proberen" })).toBeInTheDocument();
     expect(screen.getByText("Test member")).toBeInTheDocument();
   });
+  it("offers the pass through the official localized Google badge", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ saveUrl: "https://pay.google.com/gp/v/save/abc" })));
+    render(<GoogleWalletButton memberId="test-member" memberName="Test member" hooiBalance={4} locale="fr" />);
+    const link = await screen.findByRole("link", { name: "Ajouter à Google Wallet" });
+    expect(link).toHaveAttribute("href", "https://pay.google.com/gp/v/save/abc");
+    expect(link.querySelector("img")?.getAttribute("src")).toContain("add-to-google-wallet-fr");
+  });
 });
