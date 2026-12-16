@@ -61,9 +61,11 @@ export function FestiveHat() {
       viewBox="0 0 347 249"
       className="festive-hat pointer-events-none absolute inset-0 size-full overflow-visible"
     >
+      <g transform="translate(21 24) scale(1.3) translate(-21 -24)">
       <path className="festive-hat-cloth" d="M72 20C58-14 8-16-8 22c-6 14-6 26-4 38l16-2c2-12 9-17 18-12l20 28Z" />
       <path className="festive-hat-fur" d="M73 19 41 75" />
       <circle className="festive-hat-pompon" cx="-5" cy="66" r="13" />
+      </g>
     </svg>
   );
 }

@@ -1180,16 +1180,16 @@ body.quiz-focus header[data-site-header] {
 }
 @keyframes site-sleigh {
   0% { transform: translate3d(100vw, 22px, 0) rotate(-2deg); opacity: 0; }
-  10% { opacity: 0.7; }
+  10% { opacity: 0.82; }
   50% { transform: translate3d(calc(50vw - 50%), -6px, 0) rotate(-4deg); }
-  88% { opacity: 0.7; }
+  88% { opacity: 0.82; }
   100% { transform: translate3d(-100%, -30px, 0) rotate(-5deg); opacity: 0; }
 }
 /* Laagje sneeuw op de bovenrand van de voettekst. */
 .site-snowcap {
   display: block;
   width: 100%;
-  height: 18px;
+  height: 22px;
   margin-top: 2rem;
   margin-bottom: -1px;
   fill: var(--color-snow);
