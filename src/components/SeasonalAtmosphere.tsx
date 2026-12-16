@@ -47,7 +47,7 @@ export function SeasonalAtmosphere() {
 }
 
 /**
- * Kerstmuts die over de punt van de hoorn van het logo valt. Getekend in de
+ * Kerstmuts die bij het openen op de hoorn van het logo valt, met de pompon naar achteren. Getekend in de
  * coördinaten van het logobestand (347×249), dus leg hem met `absolute inset-0`
  * over een logo van om het even welke grootte.
  */
@@ -61,10 +61,10 @@ export function FestiveHat() {
       viewBox="0 0 347 249"
       className="festive-hat pointer-events-none absolute inset-0 size-full overflow-visible"
     >
-      <g transform="translate(21 24) scale(1.3) translate(-21 -24)">
-      <path className="festive-hat-cloth" d="M72 20C58-14 8-16-8 22c-6 14-6 26-4 38l16-2c2-12 9-17 18-12l20 28Z" />
-      <path className="festive-hat-fur" d="M73 19 41 75" />
-      <circle className="festive-hat-pompon" cx="-5" cy="66" r="13" />
+      <g transform="translate(21 24) scale(1.25) translate(-21 -24)">
+        <path className="festive-hat-cloth" d="M41 75 14 36C3 19 11 4 30-5c26-12 58-7 73 10l-9 13C84 8 73 5 66 9l7 10Z" />
+        <path className="festive-hat-fur" d="M73 19 41 75" />
+        <circle className="festive-hat-pompon" cx="101" cy="14" r="13" />
       </g>
     </svg>
   );
