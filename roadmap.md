@@ -4,7 +4,7 @@
 - [ ] Resolve confirmed security and code-quality gaps in priority order, verifying each step.
 - [ ] Verify and remediate all 13 handoff security findings with focused regression tests. (Done: masked booking lookup, no Hoefjes self-award, canceled orders unpayable and without pickup pass, catalog-only ordering, Bluesky log privacy. Next: rotating signed member QR.)
 - [ ] Complete Wallet/Hoefjes: post-scan sync, rotating QR, admin corrections and ticket/loyalty separation. (Done: official Google badges on every Wallet button, seasonal pass colours/messages, Christmas and winter pass engravings.)
-- [ ] Seasonal look: pass engravings for spring, summer, autumn and the other feast days; festive site accents beyond snow and the logo star. (Done: quiet snow and logo star 1 Dec–6 Jan.)
+- [ ] Seasonal look: pass engravings for spring, summer, autumn and the other feast days; festive site accents beyond snow and the logo star. (Done 1 Dec–6 Jan: quiet snow, Santa hat dropping onto the logo horn with pompon to the back, one sleigh pass per visit, snow on the footer edge, festive tab icon. Next: festive photos/illustrations, startup screen.)
 - [ ] Complete French worksheets, the public HTML sitemap and ROUT structured-data checks.
 - [ ] Move speech transcription/synthesis to the chosen direct provider and verify it with credentials.
 - [x] Target confirmed: restore own Neon accounts and original login methods, preserving security fixes.

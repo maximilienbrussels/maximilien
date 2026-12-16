@@ -61,6 +61,11 @@
   --color-snow: #ffffff;
   --color-snow-halo: rgb(70 92 108 / 0.55);
   --color-festive-gold: #c39a3f;
+  --color-festive-gold-deep: #8f6a1f;
+  --color-festive-red: #a3262a;
+  --color-festive-fur: #fffaf0;
+  --color-festive-fur-edge: rgb(84 52 40 / 0.4);
+  --color-snow-shade: rgb(70 92 108 / 0.28);
   /* Tekst op crème vlakken: altijd donker, in beide thema's */
   --color-on-cream: #22401e;
   /* Peterschapscertificaat: goudbruine randen en tekst (zelfde tinten als de PDF) */
@@ -1117,7 +1122,7 @@ body.quiz-focus header[data-site-header] {
   100% { transform: translate3d(12px, 340px, 0); opacity: 0; }
 }
 
-/* Feestperiode: ingetogen sneeuw bovenaan de publieke site en een sterretje bij het logo. */
+/* Feestperiode: ingetogen sneeuw bovenaan de publieke site een kerstmuts op het logo, een slee en sneeuw op de voettekst. */
 .site-snow {
   position: fixed;
   inset: 0 0 auto 0;
@@ -1143,16 +1148,67 @@ body.quiz-focus header[data-site-header] {
   85% { opacity: 0.6; }
   100% { transform: translate3d(-6px, 60vh, 0); opacity: 0; }
 }
-.festive-spark {
-  color: var(--color-festive-gold);
+.festive-hat-cloth {
+  fill: var(--color-festive-red);
+}
+.festive-hat-fur {
+  fill: none;
+  stroke: var(--color-festive-fur);
+  stroke-width: 19;
+  stroke-linecap: round;
+}
+.festive-hat-pompon {
+  fill: var(--color-festive-fur);
+}
+.festive-hat {
+  filter: drop-shadow(0 0 0.6px var(--color-festive-fur-edge));
+  transform-origin: 15% 20%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .festive-spark {
-    animation: festive-twinkle 5s ease-in-out infinite;
-    transform-origin: center;
+  .festive-hat {
+    animation: festive-hat-drop 1.1s cubic-bezier(0.3, 0.7, 0.3, 1) 0.5s 1 both;
   }
 }
-@keyframes festive-twinkle {
-  0%, 100% { opacity: 0.55; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1); }
+@keyframes festive-hat-drop {
+  0% { transform: translate3d(6px, -34px, 0) rotate(-22deg); opacity: 0; }
+  20% { opacity: 1; }
+  62% { transform: translate3d(0, 1.5px, 0) rotate(5deg); }
+  82% { transform: translate3d(0, -1px, 0) rotate(-2deg); }
+  100% { transform: none; opacity: 1; }
+}
+/* Slee met rendieren: glijdt één keer hoog over de pagina, van rechts naar links. */
+.site-sleigh {
+  position: absolute;
+  top: 5.5rem;
+  left: 0;
+  width: min(62vw, 440px);
+  aspect-ratio: 900 / 222;
+  background: linear-gradient(100deg, var(--color-festive-gold-deep), var(--color-festive-gold));
+  mask-image: url("/festive/sleigh.webp");
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  opacity: 0;
+  animation: site-sleigh 12s cubic-bezier(0.35, 0.1, 0.55, 1) 1.4s 1 both;
+}
+@keyframes site-sleigh {
+  0% { transform: translate3d(100vw, 22px, 0) rotate(-2deg); opacity: 0; }
+  10% { opacity: 0.82; }
+  50% { transform: translate3d(calc(50vw - 50%), -6px, 0) rotate(-4deg); }
+  88% { opacity: 0.82; }
+  100% { transform: translate3d(-100%, -30px, 0) rotate(-5deg); opacity: 0; }
+}
+/* Laagje sneeuw op de bovenrand van de voettekst. */
+.site-snowcap {
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin-top: 2rem;
+  margin-bottom: -1px;
+  fill: var(--color-snow);
+  filter: drop-shadow(0 -1px 2px var(--color-snow-shade));
+  pointer-events: none;
+}
+.site-snowcap + footer {
+  margin-top: 0;
 }
