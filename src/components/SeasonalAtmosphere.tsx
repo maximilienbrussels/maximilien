@@ -41,17 +41,76 @@ export function SeasonalAtmosphere() {
           }}
         />
       ))}
+      <FestiveSleigh />
     </div>
   );
 }
 
-/** Klein gouden sterretje bij het logo tijdens de feestperiode. */
-export function FestiveSpark({ className = "" }: { className?: string }) {
+/**
+ * Kerstmuts die over de punt van de hoorn van het logo valt. Getekend in de
+ * coördinaten van het logobestand (347×249), dus leg hem met `absolute inset-0`
+ * over een logo van om het even welke grootte.
+ */
+export function FestiveHat() {
   const festive = useFestivePeriod();
   if (!festive) return null;
   return (
-    <svg aria-hidden data-testid="festive-spark" viewBox="0 0 12 12" className={`festive-spark size-3 ${className}`}>
-      <path d="M6 0c.5 3.4 2.6 5.5 6 6-3.4.5-5.5 2.6-6 6-.5-3.4-2.6-5.5-6-6 3.4-.5 5.5-2.6 6-6Z" fill="currentColor" />
+    <svg
+      aria-hidden
+      data-testid="festive-hat"
+      viewBox="0 0 347 249"
+      className="festive-hat pointer-events-none absolute inset-0 size-full overflow-visible"
+    >
+      <path className="festive-hat-cloth" d="M72 20C58-14 8-16-8 22c-6 14-6 26-4 38l16-2c2-12 9-17 18-12l20 28Z" />
+      <path className="festive-hat-fur" d="M73 19 41 75" />
+      <circle className="festive-hat-pompon" cx="-5" cy="66" r="13" />
+    </svg>
+  );
+}
+
+const SLEIGH_SEEN_KEY = "festive-sleigh-seen";
+
+/**
+ * Slee met rendieren die één keer per bezoek hoog over de pagina glijdt, van rechts
+ * naar links. Daarna blijft hij weg tot het volgende bezoek; nooit bij "minder beweging".
+ */
+export function FestiveSleigh() {
+  const festive = useFestivePeriod();
+  const [flying, setFlying] = useState(false);
+  useEffect(() => {
+    if (!festive) return;
+    try {
+      if (window.sessionStorage.getItem(SLEIGH_SEEN_KEY)) return;
+      window.sessionStorage.setItem(SLEIGH_SEEN_KEY, "1");
+    } catch {
+      return;
+    }
+    setFlying(true);
+  }, [festive]);
+  if (!flying) return null;
+  return (
+    <div
+      aria-hidden
+      data-testid="festive-sleigh"
+      className="site-sleigh motion-reduce:hidden"
+      onAnimationEnd={() => setFlying(false)}
+    />
+  );
+}
+
+/** Laagje sneeuw dat op de bovenrand van de voettekst ligt. */
+export function FestiveSnowCap() {
+  const festive = useFestivePeriod();
+  if (!festive) return null;
+  return (
+    <svg
+      aria-hidden
+      data-testid="festive-snowcap"
+      viewBox="0 0 1200 22"
+      preserveAspectRatio="none"
+      className="site-snowcap"
+    >
+      <path d="M0 22V13C70 4 130 3 210 9s130 8 220 1S600 0 700 7s180 9 280 2 160-6 220 2v11Z" />
     </svg>
   );
 }

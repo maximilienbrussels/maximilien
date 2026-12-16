@@ -3,7 +3,8 @@
  * (lafermeduparcmaximilien.be), zelf gehost. Witte achtergronden zijn verwijderd
  * zodat de tekeningen op elke achtergrondkleur passen.
  */
-import stageWinter1 from "@/assets/oud/illustraties/stage-winter-1.webp.asset.json";
+// Lokaal bijgewerkte versie: de witte restvlakken tussen de omheining zijn transparant gemaakt.
+import stageWinter1Url from "@/assets/stage-winter-1.webp";
 import stageLente1 from "@/assets/oud/illustraties/stage-lente-1.webp.asset.json";
 import stageLente2 from "@/assets/oud/illustraties/stage-lente-2.webp.asset.json";
 import stageZomer1 from "@/assets/oud/illustraties/stage-zomer-1.webp.asset.json";
@@ -37,7 +38,7 @@ export type CampSeason = "winter" | "lente" | "zomer" | "herfst";
 
 /** Per seizoen één of twee getekende taferelen; kaarten wisselen ze af. */
 export const CAMP_SEASON_ART: Record<CampSeason, string[]> = {
-  winter: [stageWinter1.url],
+  winter: [stageWinter1Url],
   lente: [stageLente1.url, stageLente2.url],
   zomer: [stageZomer1.url, stageZomer2.url],
   herfst: [stageHerfst1.url, stageHerfst2.url],

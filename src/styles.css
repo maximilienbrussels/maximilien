@@ -61,6 +61,11 @@
   --color-snow: #ffffff;
   --color-snow-halo: rgb(70 92 108 / 0.55);
   --color-festive-gold: #c39a3f;
+  --color-festive-gold-deep: #8f6a1f;
+  --color-festive-red: #a3262a;
+  --color-festive-fur: #fffaf0;
+  --color-festive-fur-edge: rgb(84 52 40 / 0.4);
+  --color-snow-shade: rgb(70 92 108 / 0.28);
   /* Tekst op crème vlakken: altijd donker, in beide thema's */
   --color-on-cream: #22401e;
   /* Peterschapscertificaat: goudbruine randen en tekst (zelfde tinten als de PDF) */
@@ -1143,16 +1148,52 @@ body.quiz-focus header[data-site-header] {
   85% { opacity: 0.6; }
   100% { transform: translate3d(-6px, 60vh, 0); opacity: 0; }
 }
-.festive-spark {
-  color: var(--color-festive-gold);
+.festive-hat-cloth {
+  fill: var(--color-festive-red);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .festive-spark {
-    animation: festive-twinkle 5s ease-in-out infinite;
-    transform-origin: center;
-  }
+.festive-hat-fur {
+  fill: none;
+  stroke: var(--color-festive-fur);
+  stroke-width: 19;
+  stroke-linecap: round;
 }
-@keyframes festive-twinkle {
-  0%, 100% { opacity: 0.55; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1); }
+.festive-hat-pompon {
+  fill: var(--color-festive-fur);
+}
+.festive-hat {
+  filter: drop-shadow(0 0 0.6px var(--color-festive-fur-edge));
+}
+/* Slee met rendieren: glijdt één keer hoog over de pagina, van rechts naar links. */
+.site-sleigh {
+  position: absolute;
+  top: 5.5rem;
+  left: 0;
+  width: min(62vw, 440px);
+  aspect-ratio: 900 / 228;
+  background: linear-gradient(100deg, var(--color-festive-gold-deep), var(--color-festive-gold));
+  mask-image: url("/festive/sleigh.webp");
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  opacity: 0;
+  animation: site-sleigh 12s cubic-bezier(0.35, 0.1, 0.55, 1) 1.4s 1 both;
+}
+@keyframes site-sleigh {
+  0% { transform: translate3d(100vw, 22px, 0) rotate(-2deg); opacity: 0; }
+  10% { opacity: 0.7; }
+  50% { transform: translate3d(calc(50vw - 50%), -6px, 0) rotate(-4deg); }
+  88% { opacity: 0.7; }
+  100% { transform: translate3d(-100%, -30px, 0) rotate(-5deg); opacity: 0; }
+}
+/* Laagje sneeuw op de bovenrand van de voettekst. */
+.site-snowcap {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 18px;
+  transform: translateY(-100%);
+  fill: var(--color-snow);
+  filter: drop-shadow(0 -1px 2px var(--color-snow-shade));
+  pointer-events: none;
+}
 }

@@ -1,4 +1,5 @@
 import { LocalLink } from "@/components/LocalLink";
+import { FestiveSnowCap } from "@/components/SeasonalAtmosphere";
 import { pathFor } from "@/lib/routes-i18n";
 import { Link } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
@@ -105,6 +106,7 @@ export function SiteFooter() {
   const c = { supportedBy: tx(c0.supportedBy), city: tx(c0.city), and: tx(c0.and), design: tx(c0.design) };
   return (
     <footer className="relative z-0 mt-8 border-t border-border bg-[color:var(--surface-page)]/50 overflow-x-hidden">
+      <FestiveSnowCap />
       <div className="mx-auto max-w-6xl px-4 py-14 md:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[260px_1fr]">
           {/* Linker merkblok */}
